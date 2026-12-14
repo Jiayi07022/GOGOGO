@@ -1374,6 +1374,73 @@ html[data-a11y="high-contrast"] .care-tag {
   font-size: 0.94rem;
 }
 
+/* Fullscreen Bike Mode + Minimal Icon Operator Bar */
+.fs-icon-bar {
+  display: none;
+}
+body.bike-fullscreen header,
+body.bike-fullscreen aside,
+body.bike-fullscreen .tabbar,
+body.bike-fullscreen #bike .heading,
+body.bike-fullscreen #bike .notice,
+body.bike-fullscreen #bike .bike-btn-row {
+  display: none !important;
+}
+body.bike-fullscreen .layout {
+  grid-template-columns: 1fr;
+  min-height: 100vh;
+}
+body.bike-fullscreen main {
+  padding: 0.75rem 1rem;
+  max-width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body.bike-fullscreen #bike.active {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+body.bike-fullscreen #bike > .card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.75rem 1rem;
+}
+body.bike-fullscreen .bike-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.85rem 1rem;
+}
+body.bike-fullscreen .scenery-stage {
+  flex: 1;
+  height: auto;
+  min-height: 240px;
+}
+body.bike-fullscreen .fs-icon-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.55rem;
+  flex-wrap: wrap;
+}
+.fs-icon-btn {
+  width: 50px;
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* Mobile Tabbar */
 .tabbar { display: none; }
 @media (max-width: 960px) {
@@ -1565,6 +1632,7 @@ html[data-a11y="high-contrast"] .care-tag {
             </select>
             <button class="route-btn active" id="voiceToggle" onclick="toggleVoice()" aria-pressed="true">🗣️ 語音：開</button>
             <button class="route-btn active" id="soundToggle" onclick="toggleSound()" aria-pressed="true">🔊 叮咚：開</button>
+            <button class="route-btn" id="fullscreenToggle" onclick="toggleBikeFullscreen()" title="切換長輩全螢幕運動模式">⛶ 全螢幕</button>
           </div>
         </div>
 
@@ -2052,13 +2120,24 @@ html[data-a11y="high-contrast"] .care-tag {
             </div>
           </div>
 
-          <!-- 5 Action Buttons (Start + Pedal + Slow + Pause + Help) -->
+          <!-- 5 Action Buttons (Normal View) -->
           <div class="bike-btn-row">
             <button class="success" id="btnStartRide" onclick="startRide()">▶ 開始運動</button>
             <button class="primary" id="btnSimRide" onclick="simulateRide()">⚡ 踩踏 +10 圈 <span class="kbd-tag">空白鍵</span></button>
             <button class="soft" onclick="simulateSlowDown()">🐢 模擬變慢</button>
             <button class="warn" onclick="pauseRide()">Ⅱ 暫停休息</button>
             <button class="danger" onclick="reportDiscomfort()">🚨 身體不舒服</button>
+          </div>
+
+          <!-- Minimal Icon Operator Bar (Fullscreen View Only) -->
+          <div class="fs-icon-bar" aria-label="全螢幕簡易符號操作列">
+            <button class="success fs-icon-btn" onclick="startRide()" title="開始運動">▶</button>
+            <button class="primary fs-icon-btn" onclick="simulateRide()" title="模擬踩踏 +10 圈（空白鍵）">⚡</button>
+            <button class="soft fs-icon-btn" onclick="simulateSlowDown()" title="模擬踏板變慢">🐢</button>
+            <button class="warn fs-icon-btn" onclick="pauseRide()" title="暫停休息">Ⅱ</button>
+            <button class="danger fs-icon-btn" onclick="reportDiscomfort()" title="我身體不舒服">🚨</button>
+            <button class="soft fs-icon-btn" onclick="triggerGoalCelebration(true)" title="達標慶祝">🎉</button>
+            <button class="soft fs-icon-btn" onclick="toggleBikeFullscreen()" title="退出全螢幕">✕</button>
           </div>
         </div>
 
@@ -2844,8 +2923,42 @@ function toggleInPageMusic() {
   }
 }
 
+function toggleBikeFullscreen() {
+  const isFs = document.body.classList.contains("bike-fullscreen");
+  if (!isFs) {
+    document.body.classList.add("bike-fullscreen");
+    updateFullscreenBtn(true);
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  } else {
+    document.body.classList.remove("bike-fullscreen");
+    updateFullscreenBtn(false);
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+}
+
+function updateFullscreenBtn(isFs) {
+  const btn = $("fullscreenToggle");
+  if (!btn) return;
+  btn.classList.toggle("active", isFs);
+  btn.textContent = isFs ? "✕ 退出全螢幕" : "⛶ 全螢幕";
+}
+
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement && document.body.classList.contains("bike-fullscreen")) {
+    document.body.classList.remove("bike-fullscreen");
+    updateFullscreenBtn(false);
+  }
+});
+
 /* Navigation */
 function switchPage(id) {
+  if (id !== "bike" && document.body.classList.contains("bike-fullscreen")) {
+    toggleBikeFullscreen();
+  }
   if (id !== "bike" && musicPlaying) stopInPageMusic(false);
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === id));
   document.querySelectorAll("[data-page]").forEach((b) => b.classList.toggle("active", b.dataset.page === id));
