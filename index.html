@@ -693,6 +693,172 @@ html[data-a11y="high-contrast"] .care-tag {
   .modal-grid-2 { grid-template-columns: 1fr; }
 }
 
+/* Mood Overlays (Sunset & Sakura Petals) + Goal Confetti */
+.scenery-stage.mood-sunset .scenery-svg {
+  filter: sepia(28%) saturate(135%) hue-rotate(-14deg) brightness(0.95);
+}
+.sakura-layer,
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+.sakura-petal {
+  position: absolute;
+  top: -14px;
+  width: 11px;
+  height: 8px;
+  background: #FBCFE8;
+  border: 1px solid #F472B6;
+  border-radius: 80% 0 80% 0;
+  opacity: 0.9;
+  animation: petalDrift linear infinite;
+}
+@keyframes petalDrift {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.95; }
+  100% { transform: translate(-110px, 215px) rotate(320deg); opacity: 0; }
+}
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 10px;
+  height: 14px;
+  border-radius: 3px;
+  animation: confettiDrop 2.1s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+@keyframes confettiDrop {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(230px) rotate(540deg); opacity: 0; }
+}
+
+/* 7-Day Personal Trend Chart */
+.trend-box {
+  margin-top: 1rem;
+  padding-top: 0.95rem;
+  border-top: 2px solid var(--line);
+}
+.trend-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.6rem;
+}
+.trend-chart {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.45rem;
+  align-items: end;
+  height: 138px;
+  padding: 18px 8px 6px;
+  background: var(--orange-soft);
+  border: 1.5px solid var(--orange-border);
+  border-radius: 14px;
+}
+.trend-goal-line {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  border-top: 2px dashed var(--orange-dark);
+  pointer-events: none;
+  z-index: 1;
+}
+.trend-goal-label {
+  position: absolute;
+  right: 8px;
+  top: -18px;
+  background: var(--white);
+  color: var(--orange-dark);
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 0 5px;
+  border-radius: 6px;
+  border: 1px solid var(--orange-border);
+}
+.trend-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 4px;
+  z-index: 2;
+}
+.trend-val {
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.trend-bar {
+  width: 100%;
+  max-width: 30px;
+  border-radius: 8px 8px 3px 3px;
+  background: #FDBA74;
+  border: 1.5px solid var(--orange);
+  transition: height 0.35s ease;
+}
+.trend-bar.reached {
+  background: var(--orange);
+}
+.trend-bar.is-today {
+  background: var(--green);
+  border-color: var(--green);
+}
+.trend-day {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+/* Family Share Achievement Card */
+.family-card-preview {
+  background: linear-gradient(145deg, #FFF7ED, #FFFFFF 55%, #FFFBEB);
+  border: 3px solid var(--orange);
+  border-radius: 18px;
+  padding: 1.15rem;
+  margin: 0.7rem 0;
+}
+.family-card-badge {
+  display: inline-block;
+  background: var(--orange);
+  color: var(--white);
+  font-size: 0.8rem;
+  font-weight: 900;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  margin-bottom: 0.45rem;
+}
+.family-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+  margin: 0.75rem 0;
+}
+.family-stat {
+  background: var(--white);
+  border: 1.5px solid var(--orange-border);
+  border-radius: 12px;
+  padding: 0.55rem 0.35rem;
+  text-align: center;
+}
+.family-stat strong {
+  display: block;
+  font-size: 1.25rem;
+  color: var(--orange-dark);
+}
+.family-stat small {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
 /* Rewards Allergy Banner & Illustrated Packaging Cards */
 .allergy-banner {
   display: flex;
@@ -1264,7 +1430,10 @@ html[data-a11y="high-contrast"] .care-tag {
           <h1>今日運動總覽</h1>
           <div class="sub">掌握長輩運動狀態與即時提醒</div>
         </div>
-        <button class="primary" onclick="switchPage('bike')">開啟運動畫面</button>
+        <div class="actions">
+          <button class="soft" onclick="exportReportCSV()">📥 匯出報表（CSV）</button>
+          <button class="primary" onclick="switchPage('bike')">開啟運動畫面</button>
+        </div>
       </div>
 
       <div class="grid stats">
@@ -1359,11 +1528,17 @@ html[data-a11y="high-contrast"] .care-tag {
             <label for="bikeMember" style="font-weight:800;font-size:0.9rem">📡 NFC 切換長輩：</label>
             <select id="bikeMember" onchange="selectBikeMember()" style="border:2px solid var(--orange-border);border-radius:10px;padding:0.4rem 0.65rem;background:var(--white);color:var(--ink);font-weight:800"></select>
           </div>
-          <div class="route-switcher" role="group" aria-label="切換沿路風景與音效">
-            <button class="route-btn active" id="route-mountain" onclick="setRoute('mountain')">⛰️ 山路風景</button>
-            <button class="route-btn" id="route-coast" onclick="setRoute('coast')">🌊 海邊風景</button>
-            <button class="route-btn" id="route-animals" onclick="setRoute('animals')">🐾 動物草原</button>
-            <button class="route-btn active" id="soundToggle" onclick="toggleSound()" aria-pressed="true">🔊 叮咚音效：開</button>
+          <div class="route-switcher" role="group" aria-label="切換沿路風景、氛圍與音效">
+            <button class="route-btn active" id="route-mountain" onclick="setRoute('mountain')">⛰️ 山路</button>
+            <button class="route-btn" id="route-coast" onclick="setRoute('coast')">🌊 海邊</button>
+            <button class="route-btn" id="route-animals" onclick="setRoute('animals')">🐾 草原</button>
+            <select class="route-btn" id="moodSelect" onchange="setMood(this.value)" aria-label="切換天氣氛圍">
+              <option value="morning">☀️ 晨光</option>
+              <option value="sunset">🌅 黃昏夕陽</option>
+              <option value="sakura">🌸 櫻花微風</option>
+            </select>
+            <button class="route-btn active" id="voiceToggle" onclick="toggleVoice()" aria-pressed="true">🗣️ 語音：開</button>
+            <button class="route-btn active" id="soundToggle" onclick="toggleSound()" aria-pressed="true">🔊 叮咚：開</button>
           </div>
         </div>
 
@@ -1815,6 +1990,8 @@ html[data-a11y="high-contrast"] .care-tag {
             <div class="slow-toast-bubble" id="slowBubble" aria-live="polite">
               🧡 踏板慢下來囉，沒關係！照自己的節奏慢慢踩就很棒！
             </div>
+            <div class="sakura-layer" id="sakuraLayer" aria-hidden="true"></div>
+            <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
             <div class="coin-pop-layer" id="coinPopLayer" aria-hidden="true"></div>
           </div>
 
@@ -1853,8 +2030,9 @@ html[data-a11y="high-contrast"] .care-tag {
           </div>
         </div>
 
-        <div class="notice" style="margin-top:0.6rem;padding:0.55rem 0.85rem;font-size:0.82rem">
-          快捷鍵：按 <b>空白鍵（Space）</b> 或 <b>＋ 鍵</b> 可直接「踩踏 +10 圈」；點「▶ 開始運動」即可啟動騎乘動畫。
+        <div class="notice" style="margin-top:0.6rem;padding:0.55rem 0.85rem;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap">
+          <span>快捷鍵：按 <b>空白鍵（Space）</b> 或 <b>＋ 鍵</b> 可直接「踩踏 +10 圈」；支援語音鼓勵與每日達標慶祝。</span>
+          <button class="soft" style="padding:0.32rem 0.7rem;font-size:0.82rem" onclick="triggerGoalCelebration(true)">🎉 體驗達標慶祝</button>
         </div>
       </div>
     </section>
@@ -1912,7 +2090,10 @@ html[data-a11y="high-contrast"] .care-tag {
           <h1>跨專業評估與追蹤</h1>
           <div class="sub">每週觀察、每三個月檢視個人運動計畫</div>
         </div>
-        <button class="primary" onclick="saveAssessment()">💾 儲存本次評估</button>
+        <div class="actions">
+          <button class="soft" onclick="exportReportCSV()">📥 匯出完整報表（CSV）</button>
+          <button class="primary" onclick="saveAssessment()">💾 儲存本次評估</button>
+        </div>
       </div>
 
       <div class="grid two">
@@ -2046,6 +2227,21 @@ html[data-a11y="high-contrast"] .care-tag {
   </div>
 </div>
 
+<!-- Family Share Achievement Card Modal -->
+<div class="modal-overlay" id="familyCardModal" hidden onclick="if(event.target===this)closeFamilyCard()">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="familyCardTitle">
+    <div class="modal-head">
+      <h2 id="familyCardTitle">💌 家屬分享成就小卡</h2>
+      <button class="soft" style="padding:0.35rem 0.7rem" onclick="closeFamilyCard()" aria-label="關閉">✕</button>
+    </div>
+    <div class="family-card-preview" id="familyCardContent"></div>
+    <div class="actions" style="justify-content:flex-end;margin-top:0.85rem">
+      <button class="soft" onclick="copyFamilyCardText()">📋 複製文字（貼給家屬 LINE）</button>
+      <button class="primary" onclick="window.print()">🖨️ 列印／另存 PDF</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const LAPS_PER_COIN = 15;
 
@@ -2074,10 +2270,10 @@ const STAMINA_OPTIONS = [
 ];
 
 const members = [
-  { id: 1, name: "王阿姨", age: 78, tag: "NFC-001", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 3 級（輕度失能）", staminaStatus: "體力良好（可持續 15 分鐘以上）", allergies: ["花生", "堅果"], music: "鄧麗君經典歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E9%84%A7%E9%BA%97%E5%90%9B%E7%B6%93%E5%85%B8%E6%AD%8C%E6%9B%B2", goal: 10, coins: 20, status: "green", speed: 12, laps: 120, seconds: 510, coinProgress: 10 },
-  { id: 2, name: "林爺爺", age: 83, tag: "NFC-002", dementiaLevel: "中度失智（CDR 2）", disabilityStatus: "CMS 4 級（中度失能）", staminaStatus: "體力較弱（建議分段 5 分鐘）", allergies: ["牛奶／乳製品", "海鮮"], music: "台語老歌", musicUrl: "https://www.youtube.com/results?search_query=%E5%8F%B0%E8%AA%9E%E7%B6%93%E5%85%B8%E8%80%81%E6%AD%8C", goal: 8, coins: 35, status: "yellow", speed: 6, laps: 65, seconds: 320, coinProgress: 12 },
-  { id: 3, name: "陳阿姨", age: 75, tag: "NFC-003", dementiaLevel: "極輕度失智（CDR 0.5）", disabilityStatus: "CMS 2 級（輕度失能）", staminaStatus: "體力良好（可持續 15 分鐘以上）", allergies: [], music: "輕快國語歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E6%87%B7%E8%88%8A%E5%9C%8B%E8%AA%9E%E8%80%81%E6%AD%8C", goal: 12, coins: 15, status: "green", speed: 10, laps: 98, seconds: 440, coinProgress: 8 },
-  { id: 4, name: "張爺爺", age: 81, tag: "NFC-004", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 5 級（中重度失能）", staminaStatus: "今日較疲倦（需密切留意）", allergies: ["芝麻", "小麥麩質"], music: "古典音樂", musicUrl: "https://www.youtube.com/results?search_query=%E8%BC%95%E9%AC%86%E5%8F%A4%E5%85%B8%E9%9F%B3%E6%A8%82", goal: 6, coins: 5, status: "red", speed: 0, laps: 0, seconds: 0, coinProgress: 5 }
+  { id: 1, name: "王阿姨", age: 78, tag: "NFC-001", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 3 級（輕度失能）", staminaStatus: "體力良好（可持續 15 分鐘以上）", allergies: ["花生", "堅果"], music: "鄧麗君經典歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E9%84%A7%E9%BA%97%E5%90%9B%E7%B6%93%E5%85%B8%E6%AD%8C%E6%9B%B2", goal: 10, coins: 20, status: "green", speed: 12, laps: 120, seconds: 510, coinProgress: 10, goalCelebrated: false, weeklyMinutes: [8, 10, 9, 11, 10, 12] },
+  { id: 2, name: "林爺爺", age: 83, tag: "NFC-002", dementiaLevel: "中度失智（CDR 2）", disabilityStatus: "CMS 4 級（中度失能）", staminaStatus: "體力較弱（建議分段 5 分鐘）", allergies: ["牛奶／乳製品", "海鮮"], music: "台語老歌", musicUrl: "https://www.youtube.com/results?search_query=%E5%8F%B0%E8%AA%9E%E7%B6%93%E5%85%B8%E8%80%81%E6%AD%8C", goal: 8, coins: 35, status: "yellow", speed: 6, laps: 65, seconds: 320, coinProgress: 12, goalCelebrated: false, weeklyMinutes: [5, 6, 7, 8, 6, 8] },
+  { id: 3, name: "陳阿姨", age: 75, tag: "NFC-003", dementiaLevel: "極輕度失智（CDR 0.5）", disabilityStatus: "CMS 2 級（輕度失能）", staminaStatus: "體力良好（可持續 15 分鐘以上）", allergies: [], music: "輕快國語歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E6%87%B7%E8%88%8A%E5%9C%8B%E8%AA%9E%E8%80%81%E6%AD%8C", goal: 12, coins: 15, status: "green", speed: 10, laps: 98, seconds: 440, coinProgress: 8, goalCelebrated: false, weeklyMinutes: [10, 12, 11, 12, 13, 12] },
+  { id: 4, name: "張爺爺", age: 81, tag: "NFC-004", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 5 級（中重度失能）", staminaStatus: "今日較疲倦（需密切留意）", allergies: ["芝麻", "小麥麩質"], music: "古典音樂", musicUrl: "https://www.youtube.com/results?search_query=%E8%BC%95%E9%AC%86%E5%8F%A4%E5%85%B8%E9%9F%B3%E6%A8%82", goal: 6, coins: 5, status: "red", speed: 0, laps: 0, seconds: 0, coinProgress: 5, goalCelebrated: false, weeklyMinutes: [4, 5, 6, 5, 6, 4] }
 ];
 
 const REWARD_CATALOG = [
@@ -2169,8 +2365,12 @@ const rideEncouragements = [
 
 let selected = 1;
 let currentRoute = "mountain";
+let currentMood = "morning";
+let voiceEnabled = true;
 let soundEnabled = true;
 let audioCtx = null;
+let lastSpokenAt = 0;
+let familyCardPlainText = "";
 let history = [];
 let assessments = [];
 let redeemed = 0;
@@ -2221,8 +2421,93 @@ function toggleSound() {
   const btn = $("soundToggle");
   btn.classList.toggle("active", soundEnabled);
   btn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
-  btn.textContent = soundEnabled ? "🔊 叮咚音效：開" : "🔇 叮咚音效：關";
+  btn.textContent = soundEnabled ? "🔊 叮咚：開" : "🔇 叮咚：關";
   if (soundEnabled) playDingDong();
+}
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const btn = $("voiceToggle");
+  btn.classList.toggle("active", voiceEnabled);
+  btn.setAttribute("aria-pressed", voiceEnabled ? "true" : "false");
+  btn.textContent = voiceEnabled ? "🗣️ 語音：開" : "🔇 語音：關";
+  if (voiceEnabled) {
+    speakEncourage("語音鼓勵已開啟，今天一起快樂運動喔！", true);
+  } else if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+function speakEncourage(text, force) {
+  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+  const now = Date.now();
+  if (!force && now - lastSpokenAt < 2500) return;
+  lastSpokenAt = now;
+  try {
+    const clean = String(text).replace(/[🎉🪙🔥✨💪🌷👏☀️🧡🌟💛🚨🚴✓▲✖]/g, "").trim();
+    if (!clean) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = "zh-TW";
+    utter.rate = 0.94;
+    utter.pitch = 1.05;
+    window.speechSynthesis.speak(utter);
+  } catch (err) {
+    // Ignore speech synthesis errors
+  }
+}
+
+function setMood(mood) {
+  currentMood = mood;
+  const stage = $("sceneryStage");
+  stage.classList.toggle("mood-sunset", mood === "sunset");
+
+  const sakuraLayer = $("sakuraLayer");
+  sakuraLayer.innerHTML = "";
+  if (mood === "sakura") {
+    for (let i = 0; i < 16; i++) {
+      const p = document.createElement("span");
+      p.className = "sakura-petal";
+      p.style.left = `${Math.round(Math.random() * 100)}%`;
+      p.style.animationDuration = `${(3.2 + Math.random() * 2.8).toFixed(2)}s`;
+      p.style.animationDelay = `${(Math.random() * 3.5).toFixed(2)}s`;
+      sakuraLayer.appendChild(p);
+    }
+  }
+}
+
+function triggerGoalCelebration(isDemo) {
+  const m = members.find((x) => x.id === selected);
+  if (!m) return;
+  if (!isDemo && m.goalCelebrated) return;
+  m.goalCelebrated = true;
+
+  const bonus = 3;
+  m.coins += bonus;
+  $("bikeCoins").textContent = m.coins;
+  $("sceneCoinHud").textContent = `🪙 ${m.coins} 枚`;
+  history.unshift(`${m.name} 達成每日 ${m.goal} 分鐘個人目標，獲得達標獎勵 +${bonus} 枚健康幣`);
+
+  // Confetti burst
+  const layer = $("confettiLayer");
+  const colors = ["#EA580C", "#F59E0B", "#FDE047", "#16A34A", "#38BDF8", "#F472B6"];
+  for (let i = 0; i < 34; i++) {
+    const c = document.createElement("span");
+    c.className = "confetti-piece";
+    c.style.left = `${Math.round(Math.random() * 96) + 2}%`;
+    c.style.background = colors[i % colors.length];
+    c.style.animationDelay = `${(Math.random() * 0.45).toFixed(2)}s`;
+    layer.appendChild(c);
+    setTimeout(() => c.remove(), 2600);
+  }
+
+  triggerCoinPop(bonus);
+  const msg = `🎉 太厲害了！${m.name} 達成今日 ${m.goal} 分鐘目標，加贈 +${bonus} 枚達標健康幣！`;
+  const enc = $("encourage");
+  enc.classList.remove("is-slow", "is-red");
+  enc.textContent = msg;
+  speakEncourage(`太厲害了！${m.name}達成今天${m.goal}分鐘的運動目標，加贈三枚達標健康幣！`, true);
+  renderDashboard();
 }
 
 function playDingDong() {
@@ -2353,6 +2638,7 @@ function showSlowEncouragement(msg) {
   const bubble = $("slowBubble");
   bubble.textContent = text;
   bubble.classList.add("show");
+  speakEncourage(text);
   if (slowBubbleTimer) clearTimeout(slowBubbleTimer);
   slowBubbleTimer = setTimeout(() => {
     bubble.classList.remove("show");
@@ -2488,7 +2774,147 @@ function showMember(id) {
     <div class="actions" style="margin-top:0.8rem">
       <button class="primary" onclick="saveMember(${m.id})">儲存資料</button>
       <button class="soft" onclick="simulateNFC(${m.id})">📡 模擬 NFC 感應</button>
+      <button class="soft" onclick="openFamilyCard(${m.id})">💌 家屬分享小卡</button>
+    </div>
+
+    ${renderPersonalTrendHtml(m)}`;
+}
+
+function renderPersonalTrendHtml(m) {
+  const todayMin = Math.round((m.seconds || 0) / 60);
+  const past = Array.isArray(m.weeklyMinutes) && m.weeklyMinutes.length === 6 ? m.weeklyMinutes : [5, 6, 7, 8, 7, 8];
+  const days = [...past, todayMin];
+  const labels = ["6天前", "5天前", "4天前", "3天前", "前天", "昨天", "今日"];
+  const maxVal = Math.max(m.goal + 2, ...days, 10);
+  const goalPct = Math.min(95, Math.round((m.goal / maxVal) * 100));
+
+  return `
+    <div class="trend-box">
+      <div class="trend-header">
+        <b>📈 近 7 天個人運動趨勢（分鐘）</b>
+        <span class="sub">只跟自己比・個人目標 ${m.goal} 分鐘</span>
+      </div>
+      <div class="trend-chart" aria-label="${m.name}近七天運動分鐘數趨勢圖">
+        <div class="trend-goal-line" style="bottom: calc(${goalPct}% * 0.72 + 24px)">
+          <span class="trend-goal-label">目標 ${m.goal}分</span>
+        </div>
+        ${days
+          .map((val, idx) => {
+            const hPct = Math.max(8, Math.round((val / maxVal) * 76));
+            const isToday = idx === 6;
+            const reached = val >= m.goal;
+            return `
+              <div class="trend-col">
+                <span class="trend-val">${val}</span>
+                <div class="trend-bar ${isToday ? "is-today" : reached ? "reached" : ""}" style="height:${hPct}px" title="${labels[idx]}：${val} 分鐘"></div>
+                <span class="trend-day">${labels[idx]}</span>
+              </div>`;
+          })
+          .join("")}
+      </div>
     </div>`;
+}
+
+function openFamilyCard(id) {
+  const m = members.find((x) => x.id === id);
+  if (!m) return;
+  const todayStr = new Date().toLocaleDateString("zh-TW");
+  const mins = (m.seconds / 60).toFixed(1);
+  const reachedText = m.seconds >= m.goal * 60 ? "🎉 今日已達成個人運動目標！" : `持續朝個人目標（${m.goal} 分鐘）穩步前進中！`;
+
+  $("familyCardContent").innerHTML = `
+    <span class="family-card-badge">日照中心・今日運動成就小卡</span>
+    <h2 style="margin:0.2rem 0;color:var(--ink)">${m.name}（${m.age} 歲）</h2>
+    <div class="sub">📅 ${todayStr} ｜ 狀態：${statusText[m.status]}</div>
+    <div class="family-card-grid">
+      <div class="family-stat"><strong>${formatDuration(m.seconds)}</strong><small>運動時間</small></div>
+      <div class="family-stat"><strong>${m.laps} 圈</strong><small>踏板圈數</small></div>
+      <div class="family-stat"><strong>${m.coins} 枚</strong><small>累積健康幣 🪙</small></div>
+    </div>
+    <div class="notice" style="margin:0">
+      💛 <b>給家屬的話：</b>${m.name}今天搭配喜愛的「${m.music}」愉快運動，${reachedText}
+    </div>`;
+
+  familyCardPlainText =
+    `【日照中心今日運動小卡】\n` +
+    `📅 日期：${todayStr}\n` +
+    `👤 長輩：${m.name}（${m.age} 歲）\n` +
+    `⏱️ 今日運動：${mins} 分鐘（${m.laps} 圈）\n` +
+    `🪙 累積健康幣：${m.coins} 枚\n` +
+    `💚 狀態：${statusText[m.status]}\n` +
+    `💬 分享：${m.name}今天一邊聽著喜愛的「${m.music}」一邊開心踩踏，${reachedText}`;
+
+  $("familyCardModal").hidden = false;
+}
+
+function closeFamilyCard() {
+  $("familyCardModal").hidden = true;
+}
+
+function copyFamilyCardText() {
+  if (!familyCardPlainText) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(familyCardPlainText).then(
+      () => alert("已複製家屬分享文字，可直接貼到 LINE 群組傳給家屬！"),
+      () => prompt("請複製以下文字傳給家屬：", familyCardPlainText)
+    );
+  } else {
+    prompt("請複製以下文字傳給家屬：", familyCardPlainText);
+  }
+}
+
+function exportReportCSV() {
+  const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [
+    ["報表類型", "長輩姓名", "NFC編號", "年齡", "失智等級", "失能狀態", "體力狀態", "過敏物質", "狀態", "即時速度", "踏板圈數", "運動時間", "健康幣", "評估日期/備註"]
+  ];
+  members.forEach((m) => {
+    rows.push([
+      "運動狀態",
+      m.name,
+      m.tag,
+      m.age,
+      m.dementiaLevel || "",
+      m.disabilityStatus || "",
+      m.staminaStatus || "",
+      (m.allergies || []).join("、") || "無",
+      statusText[m.status],
+      m.speed,
+      m.laps,
+      formatDuration(m.seconds),
+      m.coins,
+      `每日目標 ${m.goal} 分鐘`
+    ]);
+  });
+  assessments.forEach((a) => {
+    rows.push([
+      "跨專業評估",
+      a.name,
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      a.role,
+      "",
+      "",
+      "",
+      "",
+      `${a.date}｜${a.condition}｜${a.note || ""}`
+    ]);
+  });
+
+  const csv = "\uFEFF" + rows.map((r) => r.map(esc).join(",")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `日照智慧運動報表_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 function parseAllergies(raw) {
@@ -2565,7 +2991,9 @@ function submitAddMember(e) {
     speed: 0,
     laps: 0,
     seconds: 0,
-    coinProgress: 0
+    coinProgress: 0,
+    goalCelebrated: false,
+    weeklyMinutes: [0, 0, 0, 0, 0, 0]
   });
   selected = id;
   closeAddMemberModal();
@@ -2643,6 +3071,7 @@ function startRide() {
   const enc = $("encourage");
   enc.classList.remove("is-slow", "is-red");
   enc.textContent = `🚴 ${m.name}，開始運動囉！慢慢踩、享受沿路風景吧！`;
+  speakEncourage(`${m.name}，開始運動囉！慢慢踩，加油喔！`, true);
   $("slowBubble").classList.remove("show");
 
   updateCoinProgressUI(m, 0);
@@ -2687,6 +3116,7 @@ function simulateRide() {
   enc.classList.remove("is-slow", "is-red");
   if (earnedCoins > 0) {
     enc.textContent = `🎉 叮咚！集到 +${earnedCoins} 枚健康幣！您真棒！🪙`;
+    speakEncourage(`叮咚！太棒了，獲得${earnedCoins}枚健康幣！`);
   } else {
     const remain = LAPS_PER_COIN - m.coinProgress;
     enc.textContent = remain <= 5
@@ -2754,6 +3184,9 @@ setInterval(() => {
 
   m.seconds += 1;
   $("duration").textContent = formatDuration(m.seconds);
+  if (!m.goalCelebrated && m.seconds >= m.goal * 60) {
+    triggerGoalCelebration(false);
+  }
 }, 1000);
 
 /* Automatic Gentle Slowdown Check on Bike Page */
