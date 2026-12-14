@@ -1419,6 +1419,130 @@ html[data-a11y="high-contrast"] .care-tag {
   border-radius: 10px;
 }
 
+/* Floating Guardian Angel Care Assistant */
+.angel-assistant {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+  pointer-events: none;
+}
+body.bike-fullscreen .angel-assistant {
+  display: none !important;
+}
+.angel-bubble {
+  pointer-events: auto;
+  max-width: 280px;
+  background: var(--white);
+  border: 2.5px solid #8E80B8;
+  border-radius: 16px 16px 4px 16px;
+  padding: 0.65rem 0.85rem;
+  box-shadow: 0 8px 22px rgba(59, 51, 46, 0.14);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ink);
+  position: relative;
+}
+.angel-bubble[hidden] {
+  display: none;
+}
+.angel-bubble-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #6B5B9A;
+}
+.angel-bubble-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+.angel-mini-btn {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.76rem;
+  border-radius: 999px;
+  background: #F3F0FA;
+  color: #5B4B8A;
+  border: 1.5px solid #C5B9E2;
+}
+.angel-mini-btn:hover {
+  background: #E4DDF5;
+}
+.angel-avatar-btn {
+  pointer-events: auto;
+  background: transparent;
+  border: none;
+  padding: 0;
+  width: 92px;
+  height: 108px;
+  cursor: pointer;
+  position: relative;
+  filter: drop-shadow(0 8px 12px rgba(74, 63, 107, 0.22));
+  animation: angelFloat 3.1s ease-in-out infinite;
+}
+.angel-avatar-btn:hover {
+  filter: drop-shadow(0 10px 16px rgba(74, 63, 107, 0.34));
+}
+.angel-alert-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--white);
+  font-size: 0.74rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--white);
+}
+.angel-wing-l {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: angelWingL 1.15s ease-in-out infinite alternate;
+}
+.angel-wing-r {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: angelWingR 1.15s ease-in-out infinite alternate;
+}
+.angel-halo-glow {
+  animation: angelHaloBob 2.2s ease-in-out infinite alternate;
+}
+@keyframes angelFloat {
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  50% { transform: translateY(-11px) rotate(1.5deg); }
+}
+@keyframes angelWingL {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(12deg); }
+}
+@keyframes angelWingR {
+  from { transform: rotate(10deg); }
+  to { transform: rotate(-12deg); }
+}
+@keyframes angelHaloBob {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-3px); }
+}
+@media (max-width: 960px) {
+  .angel-assistant { bottom: 68px; right: 10px; }
+  .angel-avatar-btn { width: 76px; height: 90px; }
+}
+
 /* Global Party Popper & Falling Ribbons Overlay */
 .global-confetti-overlay {
   position: fixed;
@@ -2646,6 +2770,74 @@ body.bike-fullscreen .slow-toast-bubble {
 <!-- Global Party Popper & Ribbons Overlay -->
 <div class="global-confetti-overlay" id="globalConfetti" aria-hidden="true"></div>
 
+<!-- Floating Guardian Angel Care Assistant -->
+<div class="angel-assistant" id="angelAssistant" aria-live="polite">
+  <div class="angel-bubble" id="angelBubble">
+    <div class="angel-bubble-head">
+      <span>👼 照護小天使提醒</span>
+      <button type="button" class="angel-mini-btn" style="padding:0.08rem 0.42rem" onclick="toggleAngelBubble()" aria-label="收合提醒">✕</button>
+    </div>
+    <div id="angelTipBody">正在為您留意各位長輩的狀態～</div>
+    <div class="angel-bubble-actions">
+      <button type="button" class="angel-mini-btn" onclick="nextAngelTip()">下一則提醒 ↻</button>
+      <button type="button" class="angel-mini-btn" id="angelActionBtn" onclick="angelGoToTarget()">前往查看 ↗</button>
+    </div>
+  </div>
+
+  <button type="button" class="angel-avatar-btn" onclick="toggleAngelBubble()" title="點擊展開或收合照護小天使提醒" aria-label="照護小天使">
+    <span class="angel-alert-dot" id="angelAlertCount">2</span>
+    <svg viewBox="0 0 130 155" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sparkles & Mint Angel Halo -->
+      <g class="angel-halo-glow">
+        <path d="M40 16 L43 10 L46 16 L52 19 L46 22 L43 28 L40 22 L34 19 Z" fill="#D8ECFA" stroke="#9EC5E0" stroke-width="1"/>
+        <path d="M84 14 L87 8 L90 14 L96 17 L90 20 L87 26 L84 20 L78 17 Z" fill="#D8ECFA" stroke="#9EC5E0" stroke-width="1"/>
+        <ellipse cx="65" cy="24" rx="18" ry="9" fill="#BEEBD8" stroke="#1C1917" stroke-width="3.2"/>
+        <ellipse cx="65" cy="24" rx="9" ry="4" fill="#FFFBF7" stroke="#1C1917" stroke-width="2.5"/>
+      </g>
+
+      <!-- Left Fluffy Wing -->
+      <g class="angel-wing-l">
+        <path d="M40 94 C18 86 8 92 14 102 C18 106 24 106 26 105 C18 109 20 116 30 115 C28 120 35 123 44 116 Z" fill="#FFFFFF" stroke="#1C1917" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+      <!-- Right Fluffy Wing -->
+      <g class="angel-wing-r">
+        <path d="M90 94 C112 86 122 92 116 102 C112 106 106 106 104 105 C112 109 110 116 100 115 C102 120 95 123 86 116 Z" fill="#FFFFFF" stroke="#1C1917" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Flowing White Scarf Tails -->
+      <path d="M46 108 L36 144 L56 144 L60 116 Z" fill="#FFFFFF" stroke="#1C1917" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M84 108 L94 144 L74 144 L70 116 Z" fill="#FFFFFF" stroke="#1C1917" stroke-width="3" stroke-linejoin="round"/>
+
+      <!-- Cute Tucked Blue Legs & Shoes -->
+      <ellipse cx="59" cy="122" rx="8" ry="12" transform="rotate(-24 59 122)" fill="#5A7EA6" stroke="#1C1917" stroke-width="2.8"/>
+      <ellipse cx="71" cy="122" rx="8" ry="12" transform="rotate(24 71 122)" fill="#5A7EA6" stroke="#1C1917" stroke-width="2.8"/>
+      <ellipse cx="64" cy="131" rx="5.5" ry="4" fill="#6B6570" stroke="#1C1917" stroke-width="2.4"/>
+      <ellipse cx="72" cy="130" rx="5.5" ry="4" fill="#6B6570" stroke="#1C1917" stroke-width="2.4"/>
+
+      <!-- Scarf Collar Wrap -->
+      <rect x="44" y="98" width="42" height="16" rx="8" fill="#FFFFFF" stroke="#1C1917" stroke-width="3"/>
+
+      <!-- Lavender Hood -->
+      <circle cx="65" cy="74" r="36" fill="#8E80B8" stroke="#1C1917" stroke-width="3.2"/>
+      <!-- Hood Cute x — x Mark -->
+      <g stroke="#1C1917" stroke-width="2.6" stroke-linecap="round">
+        <line x1="47" y1="49" x2="53" y2="55"/><line x1="53" y1="49" x2="47" y2="55"/>
+        <line x1="59" y1="52" x2="71" y2="52"/>
+        <line x1="77" y1="49" x2="83" y2="55"/><line x1="83" y1="49" x2="77" y2="55"/>
+      </g>
+
+      <!-- White Round Face -->
+      <ellipse cx="65" cy="82" rx="28" ry="24" fill="#FFFFFF" stroke="#1C1917" stroke-width="3"/>
+
+      <!-- Fluffy Dark Navy Bangs Covering Eyes -->
+      <path d="M35 76 C33 58 48 52 65 52 C82 52 97 58 95 76 C93 83 84 85 78 80 C74 86 64 87 58 81 C52 87 43 85 41 79 C38 82 35 80 35 76 Z" fill="#2A324B" stroke="#1C1917" stroke-width="3" stroke-linejoin="round"/>
+
+      <!-- Cute Wiggly Mouth & Tiny Fang -->
+      <path d="M54 93 L58 90 L62 93 L66 90 L70 93 L72 97 L75 92" fill="none" stroke="#1C1917" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+</div>
+
 <script>
 const LAPS_PER_COIN = 15;
 
@@ -3552,6 +3744,7 @@ function renderDashboard() {
     : `<p class="muted">目前所有長輩皆正常運動，無待處理提醒。</p>`;
 
   renderDashboardTrend();
+  if (typeof refreshAngelTips === "function") refreshAngelTips();
 }
 
 function renderDashboardTrend() {
@@ -4531,7 +4724,123 @@ function pedalAnimLoop(ts) {
   requestAnimationFrame(pedalAnimLoop);
 }
 
+/* Floating Guardian Angel Care Tips Engine */
+let angelTips = [];
+let angelTipIndex = 0;
+
+function buildAngelTips() {
+  const tips = [];
+
+  // 1. Red alerts (highest priority)
+  members
+    .filter((m) => m.status === "red")
+    .forEach((m) => {
+      tips.push({
+        text: `🚨 <b>${m.name}</b> 目前亮<b>紅燈（需要協助）</b>！請盡快前往現場關心並確認生命徵象喔！`,
+        actionLabel: `查看 ${m.name} ↗`,
+        action: () => openBikeFromDash(m.id)
+      });
+    });
+
+  // 2. Abnormal vital signs
+  vitalRecords
+    .filter((v) => v.abnormal)
+    .slice(0, 2)
+    .forEach((v) => {
+      tips.push({
+        text: `❤️ <b>${v.name}</b>（${v.stage}）生命徵象異常：${v.reason}，請護理師特別留意！`,
+        actionLabel: "看生命徵象 ↗",
+        action: () => switchPage("assessment")
+      });
+    });
+
+  // 3. Yellow alerts
+  members
+    .filter((m) => m.status === "yellow")
+    .forEach((m) => {
+      tips.push({
+        text: `💛 <b>${m.name}</b> 目前為<b>黃燈（需要留意）</b>，記得關心是否疲累並提醒喝口溫水喔！`,
+        actionLabel: `看 ${m.name} 畫面 ↗`,
+        action: () => openBikeFromDash(m.id)
+      });
+    });
+
+  // 4. Allergy reminders
+  members
+    .filter((m) => m.allergies && m.allergies.length > 0)
+    .forEach((m) => {
+      tips.push({
+        text: `⚠️ 貼心提醒：<b>${m.name}</b> 對【${m.allergies.join("、")}】過敏，兌換點心前要記得核對包裝喔！`,
+        actionLabel: "看兌換處 ↗",
+        action: () => {
+          selected = m.id;
+          switchPage("rewards");
+        }
+      });
+    });
+
+  if (tips.length === 0) {
+    tips.push({
+      text: "✨ 目前所有長輩運動狀態都很平穩喔！照護團隊辛苦啦～",
+      actionLabel: "看儀表板 ↗",
+      action: () => switchPage("dashboard")
+    });
+  }
+  return tips;
+}
+
+function renderAngelTip() {
+  if (!angelTips.length) angelTips = buildAngelTips();
+  const tip = angelTips[angelTipIndex % angelTips.length];
+  const bodyEl = $("angelTipBody");
+  const actBtn = $("angelActionBtn");
+  const dot = $("angelAlertCount");
+  if (bodyEl) bodyEl.innerHTML = tip.text;
+  if (actBtn) actBtn.textContent = tip.actionLabel || "前往查看 ↗";
+
+  const urgentCount =
+    members.filter((m) => m.status !== "green").length +
+    vitalRecords.filter((v) => v.abnormal).length;
+  if (dot) {
+    dot.textContent = String(urgentCount);
+    dot.style.display = urgentCount > 0 ? "grid" : "none";
+  }
+}
+
+function refreshAngelTips() {
+  angelTips = buildAngelTips();
+  if (angelTipIndex >= angelTips.length) angelTipIndex = 0;
+  renderAngelTip();
+}
+
+function nextAngelTip() {
+  if (!angelTips.length) angelTips = buildAngelTips();
+  angelTipIndex = (angelTipIndex + 1) % angelTips.length;
+  renderAngelTip();
+}
+
+function toggleAngelBubble() {
+  const b = $("angelBubble");
+  if (!b) return;
+  b.hidden = !b.hidden;
+  if (!b.hidden) refreshAngelTips();
+}
+
+function angelGoToTarget() {
+  if (!angelTips.length) return;
+  const tip = angelTips[angelTipIndex % angelTips.length];
+  if (tip && typeof tip.action === "function") tip.action();
+}
+
+setInterval(() => {
+  const b = $("angelBubble");
+  if (b && !b.hidden && !document.body.classList.contains("bike-fullscreen")) {
+    nextAngelTip();
+  }
+}, 7500);
+
 /* Init */
+refreshAngelTips();
 updatePedalingPose(pedalAngle);
 requestAnimationFrame(pedalAnimLoop);
 $("assessDate").value = new Date().toISOString().slice(0, 10);
