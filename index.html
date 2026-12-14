@@ -886,6 +886,57 @@ html[data-a11y="high-contrast"] .care-tag {
   font-weight: 700;
 }
 
+/* Vital Signs & Voice Recorder & Hydration Care Tip */
+.vital-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+@media (max-width: 640px) {
+  .vital-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.vital-item {
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: #FAF8F5;
+  margin-bottom: 0.55rem;
+}
+.vital-item.vital-abnormal {
+  background: var(--red-bg);
+  border-color: var(--red);
+}
+.voice-rec-box {
+  background: var(--orange-soft);
+  border: 2px dashed var(--orange-border);
+  border-radius: 14px;
+  padding: 0.75rem 0.85rem;
+  margin: 0.7rem 0;
+}
+.voice-rec-status {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--orange-dark);
+  margin-bottom: 0.45rem;
+}
+.hydration-tip-bar {
+  margin-top: 0.45rem;
+  background: #E0F2FE;
+  border: 2px solid #0284C7;
+  color: #0C4A6E;
+  border-radius: 12px;
+  padding: 0.5rem 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.hydration-tip-bar[hidden] {
+  display: none;
+}
+
 /* Rewards Allergy Banner & Illustrated Packaging Cards */
 .allergy-banner {
   display: flex;
@@ -1620,6 +1671,12 @@ body.bike-fullscreen .fs-icon-bar {
             <div id="inlinePlayerEmbed"></div>
           </div>
 
+          <!-- Hydration / Warm-up / Cool-down Care Tip Banner -->
+          <div class="hydration-tip-bar" id="hydrationTipBar" hidden role="status" aria-live="polite">
+            <span id="hydrationTipText">💧 貼心補水提醒：喝口溫水潤潤喉，順便輕輕轉動肩膀放鬆一下喔！</span>
+            <button type="button" class="soft" style="padding:0.22rem 0.6rem;font-size:0.8rem" onclick="hideCareTip()">知道了</button>
+          </div>
+
           <!-- Animated Scenic Cyclist View -->
           <div class="scenery-stage moving" id="sceneryStage" aria-label="人物踩腳踏車沿路風景動畫">
             <svg class="scenery-svg" viewBox="0 0 840 245" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
@@ -2109,13 +2166,17 @@ body.bike-fullscreen .fs-icon-bar {
             <button class="warn fs-icon-btn" onclick="pauseRide()" title="暫停休息">Ⅱ</button>
             <button class="danger fs-icon-btn" onclick="reportDiscomfort()" title="我身體不舒服">🚨</button>
             <button class="soft fs-icon-btn" onclick="triggerGoalCelebration(true)" title="達標慶祝">🎉</button>
+            <button class="soft fs-icon-btn" onclick="showCareTip('hydration')" title="補水／伸展提醒">💧</button>
             <button class="soft fs-icon-btn" onclick="toggleBikeFullscreen()" title="退出全螢幕">✕</button>
           </div>
         </div>
 
         <div class="notice" style="margin-top:0.6rem;padding:0.55rem 0.85rem;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap">
-          <span>快捷鍵：按 <b>空白鍵（Space）</b> 或 <b>＋ 鍵</b> 可直接「踩踏 +10 圈」；支援語音鼓勵與每日達標慶祝。</span>
-          <button class="soft" style="padding:0.32rem 0.7rem;font-size:0.82rem" onclick="triggerGoalCelebration(true)">🎉 體驗達標慶祝</button>
+          <span>快捷鍵：按 <b>空白鍵（Space）</b> 或 <b>＋ 鍵</b> 可直接「踩踏 +10 圈」；支援真人錄音鼓勵與補水暖身提醒。</span>
+          <div class="actions">
+            <button class="soft" style="padding:0.32rem 0.7rem;font-size:0.82rem" onclick="showCareTip('hydration')">💧 補水／收操提示</button>
+            <button class="soft" style="padding:0.32rem 0.7rem;font-size:0.82rem" onclick="triggerGoalCelebration(true)">🎉 體驗達標慶祝</button>
+          </div>
         </div>
       </div>
     </section>
@@ -2176,6 +2237,52 @@ body.bike-fullscreen .fs-icon-bar {
         <div class="actions">
           <button class="soft" onclick="exportReportCSV()">📥 匯出完整報表（CSV）</button>
           <button class="primary" onclick="saveAssessment()">💾 儲存本次評估</button>
+        </div>
+      </div>
+
+      <!-- Vital Signs Card (Pre / Post Exercise) -->
+      <div class="card" style="margin-bottom:1rem">
+        <h2>❤️ 運動前後生命徵象紀錄（血壓／心跳／血氧）</h2>
+        <div class="grid two">
+          <div>
+            <div class="modal-grid-2">
+              <div class="field" style="margin:0.3rem 0">
+                <label for="vitalMember">長輩</label>
+                <select id="vitalMember"></select>
+              </div>
+              <div class="field" style="margin:0.3rem 0">
+                <label for="vitalStage">量測時機</label>
+                <select id="vitalStage">
+                  <option value="運動前">運動前</option>
+                  <option value="運動中休息">運動中休息</option>
+                  <option value="運動後">運動後</option>
+                </select>
+              </div>
+            </div>
+            <div class="vital-grid">
+              <div class="field" style="margin:0.35rem 0">
+                <label for="vitalSys">收縮壓</label>
+                <input id="vitalSys" type="number" value="128" min="60" max="240">
+              </div>
+              <div class="field" style="margin:0.35rem 0">
+                <label for="vitalDia">舒張壓</label>
+                <input id="vitalDia" type="number" value="78" min="40" max="150">
+              </div>
+              <div class="field" style="margin:0.35rem 0">
+                <label for="vitalHr">心跳 (次/分)</label>
+                <input id="vitalHr" type="number" value="76" min="35" max="180">
+              </div>
+              <div class="field" style="margin:0.35rem 0">
+                <label for="vitalSpo2">血氧 (%)</label>
+                <input id="vitalSpo2" type="number" value="98" min="70" max="100">
+              </div>
+            </div>
+            <button class="primary" style="margin-top:0.5rem" onclick="saveVitalSign()">💾 儲存生命徵象（自動安全檢核）</button>
+          </div>
+          <div>
+            <div class="sub" style="margin-bottom:0.45rem">自動警示標準：收縮壓 ≥160 或 ≤90、舒張壓 ≥100、心跳 ≥120、血氧 &lt;94%</div>
+            <div id="vitalHistory" style="max-height:210px;overflow-y:auto"></div>
+          </div>
         </div>
       </div>
 
@@ -2460,6 +2567,14 @@ let lastSpokenAt = 0;
 let familyCardPlainText = "";
 let history = [];
 let assessments = [];
+let vitalRecords = [
+  { name: "王阿姨", stage: "運動前", sys: 126, dia: 78, hr: 74, spo2: 98, abnormal: false, time: "今日 14:20" },
+  { name: "張爺爺", stage: "運動中休息", sys: 164, dia: 96, hr: 102, spo2: 93, abnormal: true, reason: "收縮壓偏高(164)、血氧偏低(93%)", time: "今日 14:42" }
+];
+let mediaRecorder = null;
+let recordedChunks = [];
+let isRecordingVoice = false;
+let careTipTimer = null;
 let redeemed = 0;
 let slowBubbleTimer = null;
 let progressResetTimer = null;
@@ -2558,10 +2673,24 @@ function toggleVoice() {
 }
 
 function speakEncourage(text, force) {
-  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+  if (!voiceEnabled) return;
   const now = Date.now();
   if (!force && now - lastSpokenAt < 2600) return;
   lastSpokenAt = now;
+
+  // Prefer caregiver/family recorded REAL human voice if available!
+  const m = members.find((x) => x.id === selected);
+  if (m && m.humanVoiceUrl) {
+    try {
+      const audio = new Audio(m.humanVoiceUrl);
+      audio.play().catch(() => {});
+      return;
+    } catch (err) {
+      // Fallback to browser TTS if playback fails
+    }
+  }
+
+  if (!("speechSynthesis" in window)) return;
   try {
     const clean = String(text)
       .replace(/[🎉🪙🔥✨💪🌷👏☀️🧡🌟💛🚨🚴✓▲✖]/g, "")
@@ -2581,6 +2710,103 @@ function speakEncourage(text, force) {
   } catch (err) {
     // Ignore speech synthesis errors
   }
+}
+
+/* Warm-up / Hydration / Cool-down Care Tips */
+const CARE_TIPS = {
+  warmup: "🙆‍♀️ 暖身小提示：先深呼吸兩口氣、雙腳放穩踏板，我們慢慢暖身出發喔！",
+  hydration: "💧 貼心補水提醒：運動辛苦了！喝口溫水潤潤喉，順便輕輕轉動肩膀放鬆一下～",
+  cooldown: "🌿 收操小提示：暫停休息時慢慢深呼吸、輕輕伸展雙手與腳踝，照顧好自己最棒！"
+};
+
+function showCareTip(type) {
+  const bar = $("hydrationTipBar");
+  const txt = $("hydrationTipText");
+  if (!bar || !txt) return;
+  txt.textContent = CARE_TIPS[type] || CARE_TIPS.hydration;
+  bar.hidden = false;
+  if (careTipTimer) clearTimeout(careTipTimer);
+  careTipTimer = setTimeout(() => {
+    bar.hidden = true;
+  }, 8000);
+}
+
+function hideCareTip() {
+  const bar = $("hydrationTipBar");
+  if (bar) bar.hidden = true;
+}
+
+/* Real Human Voice Recording & Upload (Caregiver / Family) */
+async function toggleVoiceRecording(memberId) {
+  const m = members.find((x) => x.id === memberId);
+  if (!m) return;
+
+  if (isRecordingVoice && mediaRecorder) {
+    mediaRecorder.stop();
+    return;
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert("此瀏覽器不支援麥克風錄音，請改用「📂 上傳語音檔」功能！");
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    isRecordingVoice = true;
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+    };
+    mediaRecorder.onstop = () => {
+      isRecordingVoice = false;
+      stream.getTracks().forEach((t) => t.stop());
+      if (recordedChunks.length > 0) {
+        const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+        m.humanVoiceUrl = URL.createObjectURL(blob);
+        alert(`已成功錄製並套用「${m.name}」的真人鼓勵語音！`);
+      }
+      renderMembers();
+    };
+
+    mediaRecorder.start();
+    const btn = $("btnRecordVoice");
+    const st = $("voiceRecStatus");
+    if (btn) {
+      btn.className = "danger";
+      btn.textContent = "⏹ 停止錄音並套用";
+    }
+    if (st) st.textContent = "🔴 錄音中... 請對著麥克風說鼓勵長輩的話（說完按停止）";
+  } catch (err) {
+    isRecordingVoice = false;
+    alert("無法存取麥克風（請確認瀏覽器已允許麥克風權限），或改用「📂 上傳語音檔」。");
+  }
+}
+
+function uploadHumanVoice(memberId, inputEl) {
+  const file = inputEl.files && inputEl.files[0];
+  if (!file) return;
+  const m = members.find((x) => x.id === memberId);
+  if (!m) return;
+  m.humanVoiceUrl = URL.createObjectURL(file);
+  alert(`已上傳並套用「${m.name}」的真人語音檔：${file.name}`);
+  renderMembers();
+}
+
+function playHumanVoice(memberId) {
+  const m = members.find((x) => x.id === memberId);
+  if (!m || !m.humanVoiceUrl) return;
+  const audio = new Audio(m.humanVoiceUrl);
+  audio.play().catch(() => alert("無法播放語音檔，請重新錄製或上傳。"));
+}
+
+function clearHumanVoice(memberId) {
+  const m = members.find((x) => x.id === memberId);
+  if (!m) return;
+  m.humanVoiceUrl = "";
+  renderMembers();
 }
 
 function setMood(mood) {
@@ -3089,6 +3315,20 @@ function showMember(id) {
       <input id="musicUrlEdit" type="url" placeholder="https://www.youtube.com/watch?v=... 或 https://youtu.be/..." value="${m.musicUrl || ""}">
       ${m.musicUrl ? `<div style="margin-top:0.25rem"><a href="${m.musicUrl}" target="_blank" rel="noopener noreferrer" class="music-link-btn">▶ 測試開啟原網址 ↗</a></div>` : ""}
     </div>
+
+    <div class="voice-rec-box">
+      <div class="voice-rec-status" id="voiceRecStatus">
+        ${m.humanVoiceUrl ? `✅ 已錄製／套用「${m.name}」的真人鼓勵語音（運動時會優先播放真人聲音！）` : "🎙️ 真人鼓勵語音（家屬／照服員錄製，取代機械音）"}
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="btnRecordVoice" onclick="toggleVoiceRecording(${m.id})">🎙️ 錄製真人語音</button>
+        <label class="soft" style="display:inline-flex;align-items:center;padding:0.55rem 0.85rem;border-radius:12px;border:2px solid var(--orange-border);font-weight:800;cursor:pointer">
+          📂 上傳語音檔
+          <input type="file" accept="audio/*" style="display:none" onchange="uploadHumanVoice(${m.id}, this)">
+        </label>
+        ${m.humanVoiceUrl ? `<button type="button" class="soft" onclick="playHumanVoice(${m.id})">▶ 試聽</button><button type="button" class="danger" onclick="clearHumanVoice(${m.id})">清除</button>` : ""}
+      </div>
+    </div>
     <div class="field"><label for="goalEdit">個人每日運動目標（分鐘）</label><input id="goalEdit" type="number" min="1" value="${m.goal}"></div>
     <div class="field"><label>目前健康幣</label><b style="color:var(--orange-dark);font-size:1.15rem">${m.coins} 枚</b></div>
     <div class="actions" style="margin-top:0.8rem">
@@ -3225,6 +3465,25 @@ function exportReportCSV() {
     ]);
   });
 
+  vitalRecords.forEach((v) => {
+    rows.push([
+      "生命徵象",
+      v.name,
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      v.abnormal ? "異常警示" : "平穩",
+      "",
+      "",
+      v.time,
+      "",
+      `${v.stage}｜血壓 ${v.sys}/${v.dia}｜心跳 ${v.hr}｜血氧 ${v.spo2}%${v.reason ? "｜" + v.reason : ""}`
+    ]);
+  });
+
   const csv = "\uFEFF" + rows.map((r) => r.map(esc).join(",")).join("\r\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
@@ -3323,7 +3582,7 @@ function submitAddMember(e) {
 }
 
 function setupSelects() {
-  ["bikeMember", "assessMember", "rewardMemberSelect"].forEach((id) => {
+  ["bikeMember", "assessMember", "rewardMemberSelect", "vitalMember"].forEach((id) => {
     const el = $(id);
     if (!el) return;
     el.innerHTML = members.map((m) => `<option value="${m.id}">${m.name}（${m.tag}）</option>`).join("");
@@ -3396,6 +3655,7 @@ function startRide() {
 
   updateCoinProgressUI(m, 0);
   updateSceneMotion();
+  showCareTip("warmup");
   startInPageMusic(false);
   renderDashboard();
 }
@@ -3478,6 +3738,7 @@ function pauseRide() {
   enc.classList.add("is-slow");
   enc.textContent = "💛 休息一下也很好，喝口溫水照顧好自己！";
   stopInPageMusic(false);
+  showCareTip("cooldown");
   updateSceneMotion();
   renderDashboard();
 }
@@ -3510,6 +3771,9 @@ setInterval(() => {
 
   m.seconds += 1;
   $("duration").textContent = formatDuration(m.seconds);
+  if (m.seconds > 0 && m.seconds % 180 === 0) {
+    showCareTip("hydration");
+  }
   if (!m.goalCelebrated && m.seconds >= m.goal * 60) {
     triggerGoalCelebration(false);
   }
@@ -3632,6 +3896,72 @@ function redeem(itemId) {
   renderDashboard();
 }
 
+/* Vital Signs (Pre / Post Exercise) */
+function saveVitalSign() {
+  const m = members.find((x) => x.id === Number($("vitalMember").value));
+  if (!m) return;
+  const stage = $("vitalStage").value;
+  const sys = Number($("vitalSys").value) || 0;
+  const dia = Number($("vitalDia").value) || 0;
+  const hr = Number($("vitalHr").value) || 0;
+  const spo2 = Number($("vitalSpo2").value) || 0;
+
+  const reasons = [];
+  if (sys >= 160 || sys <= 90) reasons.push(`收縮壓異常(${sys})`);
+  if (dia >= 100) reasons.push(`舒張壓偏高(${dia})`);
+  if (hr >= 120 || hr <= 50) reasons.push(`心跳異常(${hr})`);
+  if (spo2 < 94) reasons.push(`血氧偏低(${spo2}%)`);
+
+  const abnormal = reasons.length > 0;
+  const now = new Date();
+  const timeStr = `今日 ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+  vitalRecords.unshift({
+    name: m.name,
+    stage,
+    sys,
+    dia,
+    hr,
+    spo2,
+    abnormal,
+    reason: reasons.join("、"),
+    time: timeStr
+  });
+
+  renderVitals();
+  if (abnormal) {
+    alert(`⚠️ 生命徵象異常警示！\n「${m.name}」（${stage}）：${reasons.join("、")}\n請立即由護理師確認安全，必要時暫停運動。`);
+  } else {
+    alert(`✓ 已儲存「${m.name}」的${stage}生命徵象（數值平穩）！`);
+  }
+}
+
+function renderVitals() {
+  const el = $("vitalHistory");
+  if (!el) return;
+  el.innerHTML = vitalRecords.length
+    ? vitalRecords
+        .map(
+          (v) => `
+          <div class="vital-item ${v.abnormal ? "vital-abnormal" : ""}">
+            <div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap">
+              <span><b>${v.name}</b>（${v.stage}）</span>
+              <span class="sub">${v.time}</span>
+            </div>
+            <div style="margin-top:0.25rem;font-weight:700;font-size:0.9rem">
+              血壓：${v.sys}/${v.dia} mmHg ｜ 心跳：${v.hr} 次/分 ｜ 血氧：${v.spo2}%
+            </div>
+            ${
+              v.abnormal
+                ? `<div style="margin-top:0.2rem;color:var(--red);font-weight:900;font-size:0.84rem">🚨 異常提醒：${v.reason}</div>`
+                : `<div style="margin-top:0.2rem;color:var(--green);font-weight:800;font-size:0.82rem">✓ 生命徵象平穩</div>`
+            }
+          </div>`
+        )
+        .join("")
+    : '<p class="muted">尚無生命徵象紀錄。</p>';
+}
+
 /* Assessment */
 function saveAssessment() {
   const m = members.find((x) => x.id === Number($("assessMember").value));
@@ -3650,6 +3980,7 @@ function saveAssessment() {
 
 function renderAssessments() {
   setupSelects();
+  renderVitals();
   $("assessmentHistory").innerHTML = assessments.length
     ? assessments
         .map(
@@ -3789,6 +4120,7 @@ renderDashboard();
 renderMembers();
 selectBikeMember();
 renderRewards();
+renderVitals();
 </script>
 </body>
 </html>
