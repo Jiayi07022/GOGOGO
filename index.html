@@ -882,16 +882,6 @@ html[data-a11y="high-contrast"] .care-tag {
 .scenery-stage.moving .butterfly-float {
   animation: butterflyFloat 2.4s ease-in-out infinite alternate;
 }
-.scenery-stage.moving .leg-front-pedal {
-  transform-box: fill-box;
-  transform-origin: top center;
-  animation: legPump var(--wheel-speed) ease-in-out infinite alternate;
-}
-.scenery-stage.moving .leg-back-pedal {
-  transform-box: fill-box;
-  transform-origin: top center;
-  animation: legPump var(--wheel-speed) ease-in-out infinite alternate-reverse;
-}
 
 @keyframes scarfWave {
   from { transform: rotate(-6deg) scaleX(0.95); }
@@ -916,10 +906,6 @@ html[data-a11y="high-contrast"] .care-tag {
 @keyframes butterflyFloat {
   from { transform: translate(0, 0) rotate(-6deg); }
   to { transform: translate(-10px, -12px) rotate(8deg); }
-}
-@keyframes legPump {
-  from { transform: rotate(-16deg); }
-  to { transform: rotate(16deg); }
 }
 
 @keyframes scrollLeft {
@@ -1744,10 +1730,12 @@ html[data-a11y="high-contrast"] .care-tag {
                 <!-- Front Mudguard -->
                 <path d="M114 78 A28 28 0 0 1 158 86" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
 
-                <!-- Back Leg (Animated Pedaling) -->
-                <g class="leg-back-pedal">
-                  <path d="M62 66 L80 86 L74 104" fill="none" stroke="#334155" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <ellipse cx="78" cy="105" rx="7" ry="4" fill="#FFFFFF" stroke="#EA580C" stroke-width="2"/>
+                <!-- Back Crank, Pedal & Back Leg (Exact IK synced to pedal) -->
+                <line id="crankBack" x1="82" y1="98" x2="70" y2="92" stroke="#57534E" stroke-width="3.5" stroke-linecap="round"/>
+                <path id="legBackPath" d="M64 63 L81 74 L70 92" fill="none" stroke="#334155" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <g id="footBack" transform="translate(70, 92)">
+                  <ellipse cx="4" cy="-3" rx="7.5" ry="4" fill="#E7E5E4" stroke="#78716C" stroke-width="1.8"/>
+                  <line x1="-6" y1="1" x2="8" y2="1" stroke="#1C1917" stroke-width="4" stroke-linecap="round"/>
                 </g>
 
                 <!-- Retro Cruiser Bike Frame -->
@@ -1767,21 +1755,11 @@ html[data-a11y="high-contrast"] .care-tag {
                   <line x1="5" y1="14" x2="25" y2="14" stroke="#C49A6C" stroke-width="1.5"/>
                 </g>
 
-                <!-- Chain & Pedals -->
-                <g class="pedal-crank">
-                  <circle cx="82" cy="98" r="8" fill="#FFFBEB" stroke="#EA580C" stroke-width="3"/>
-                  <line x1="82" y1="98" x2="82" y2="112" stroke="#78716C" stroke-width="3.5" stroke-linecap="round"/>
-                  <line x1="76" y1="112" x2="88" y2="112" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
-                </g>
+                <!-- Chainring Hub -->
+                <circle cx="82" cy="98" r="8" fill="#FFFBEB" stroke="#EA580C" stroke-width="3"/>
 
-                <!-- Cute Active Senior Rider -->
+                <!-- Cute Active Senior Rider Upper Body -->
                 <g class="rider-bob">
-                  <!-- Front Leg (Animated Pedaling) -->
-                  <g class="leg-front-pedal">
-                    <path d="M64 64 L88 80 L84 100" fill="none" stroke="#475569" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-                    <ellipse cx="89" cy="101" rx="7.5" ry="4.2" fill="#FFFFFF" stroke="#EA580C" stroke-width="2"/>
-                  </g>
-
                   <!-- Fluttering Cheerful Scarf -->
                   <g class="scarf-flutter">
                     <path d="M72 34 Q54 32 42 40 Q54 44 68 41 Z" fill="#FDE047" stroke="#D97706" stroke-width="1.5"/>
@@ -1808,6 +1786,14 @@ html[data-a11y="high-contrast"] .care-tag {
                   <!-- Stylish Cream & Orange Sun Cap -->
                   <path d="M68 12 A15 11 0 0 1 95 11 Z" fill="#FFFFFF" stroke="#EA580C" stroke-width="2.2"/>
                   <path d="M90 11 L104 13" stroke="#EA580C" stroke-width="3.5" stroke-linecap="round"/>
+                </g>
+
+                <!-- Front Crank, Front Leg & Foot (Glued directly on Front Pedal!) -->
+                <line id="crankFront" x1="82" y1="98" x2="94" y2="104" stroke="#78716C" stroke-width="3.8" stroke-linecap="round"/>
+                <path id="legFrontPath" d="M64 63 L90 79 L94 104" fill="none" stroke="#475569" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+                <g id="footFront" transform="translate(94, 104)">
+                  <ellipse cx="4" cy="-3" rx="8" ry="4.4" fill="#FFFFFF" stroke="#EA580C" stroke-width="2.2"/>
+                  <line x1="-6" y1="1.5" x2="9" y2="1.5" stroke="#1C1917" stroke-width="4.2" stroke-linecap="round"/>
                 </g>
               </g>
             </svg>
@@ -2932,7 +2918,74 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+/* Exact 2-Bone Inverse Kinematics so Feet Stay Glued to Pedals */
+let pedalAngle = 0.4;
+let lastAnimTs = 0;
+
+function solveLegIK(hx, hy, fx, fy, L1, L2) {
+  const dx = fx - hx;
+  const dy = fy - hy;
+  const dist = Math.min(L1 + L2 - 0.5, Math.max(4, Math.hypot(dx, dy)));
+  const baseAngle = Math.atan2(dy, dx);
+  const cosA = Math.max(-1, Math.min(1, (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist)));
+  const a = Math.acos(cosA);
+  // Bend knee forward (+x direction, i.e., smaller angle in SVG screen coords)
+  const kneeAngle = baseAngle - a;
+  return {
+    kx: hx + L1 * Math.cos(kneeAngle),
+    ky: hy + L1 * Math.sin(kneeAngle)
+  };
+}
+
+function updatePedalingPose(angle) {
+  const cx = 82, cy = 98, r = 13;
+  const hx = 64, hy = 63, L1 = 27, L2 = 28;
+
+  const fx = cx + r * Math.cos(angle);
+  const fy = cy + r * Math.sin(angle);
+  const bx = cx - r * Math.cos(angle);
+  const by = cy - r * Math.sin(angle);
+
+  const fk = solveLegIK(hx, hy, fx, fy - 2, L1, L2);
+  const bk = solveLegIK(hx, hy, bx, by - 2, L1, L2);
+
+  const cf = $("crankFront"), cb = $("crankBack");
+  const lf = $("legFrontPath"), lb = $("legBackPath");
+  const ff = $("footFront"), fb = $("footBack");
+  if (!cf || !lf || !ff) return;
+
+  cf.setAttribute("x2", fx.toFixed(1));
+  cf.setAttribute("y2", fy.toFixed(1));
+  cb.setAttribute("x2", bx.toFixed(1));
+  cb.setAttribute("y2", by.toFixed(1));
+
+  lf.setAttribute("d", `M${hx} ${hy} L${fk.kx.toFixed(1)} ${fk.ky.toFixed(1)} L${fx.toFixed(1)} ${(fy - 2).toFixed(1)}`);
+  lb.setAttribute("d", `M${hx} ${hy} L${bk.kx.toFixed(1)} ${bk.ky.toFixed(1)} L${bx.toFixed(1)} ${(by - 2).toFixed(1)}`);
+
+  ff.setAttribute("transform", `translate(${fx.toFixed(1)}, ${fy.toFixed(1)})`);
+  fb.setAttribute("transform", `translate(${bx.toFixed(1)}, ${by.toFixed(1)})`);
+}
+
+function pedalAnimLoop(ts) {
+  if (!lastAnimTs) lastAnimTs = ts;
+  const dt = Math.min(0.05, (ts - lastAnimTs) / 1000);
+  lastAnimTs = ts;
+
+  const bikeActive = $("bike").classList.contains("active");
+  if (bikeActive) {
+    const m = members.find((x) => x.id === selected);
+    if (m && m.status === "green" && m.speed > 0) {
+      const radPerSec = 2.2 + (m.speed / 20) * 6.2;
+      pedalAngle = (pedalAngle + radPerSec * dt) % (Math.PI * 2);
+      updatePedalingPose(pedalAngle);
+    }
+  }
+  requestAnimationFrame(pedalAnimLoop);
+}
+
 /* Init */
+updatePedalingPose(pedalAngle);
+requestAnimationFrame(pedalAnimLoop);
 $("assessDate").value = new Date().toISOString().slice(0, 10);
 setupSelects();
 renderDashboard();
