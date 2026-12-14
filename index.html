@@ -429,22 +429,23 @@ html[data-a11y="monochrome"] .notice {
    ========================================================= */
 .bike-toolbar {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
-  margin-bottom: 1rem;
+  margin-bottom: 0.65rem;
 }
 .route-switcher {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.45rem;
   flex-wrap: wrap;
 }
 .route-btn {
   background: var(--white);
   color: var(--orange-dark);
   border: 2px solid var(--orange-border);
-  padding: 0.55rem 0.95rem;
+  padding: 0.42rem 0.78rem;
+  font-size: 0.88rem;
 }
 .route-btn.active {
   background: var(--orange);
@@ -455,8 +456,8 @@ html[data-a11y="monochrome"] .notice {
 .bike-screen {
   background: var(--white);
   border: 3px solid var(--orange);
-  border-radius: 22px;
-  padding: 1.4rem;
+  border-radius: 20px;
+  padding: 0.95rem 1.15rem;
   text-align: center;
   box-shadow: 0 10px 28px rgba(234, 88, 12, 0.12);
 }
@@ -464,12 +465,12 @@ html[data-a11y="monochrome"] .notice {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.55rem;
 }
 .bike-screen h2.greeting-title {
-  font-size: 1.75rem;
+  font-size: 1.45rem;
   margin: 0;
   color: var(--ink);
   text-align: left;
@@ -478,13 +479,13 @@ html[data-a11y="monochrome"] .notice {
   background: var(--orange-soft);
   color: var(--orange-dark);
   border: 2px solid var(--orange-border);
-  padding: 0.4rem 0.85rem;
+  padding: 0.3rem 0.75rem;
   border-radius: 999px;
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
 .music-link-btn {
   display: inline-flex;
@@ -493,9 +494,9 @@ html[data-a11y="monochrome"] .notice {
   background: var(--orange);
   color: var(--white);
   text-decoration: none;
-  padding: 0.2rem 0.6rem;
+  padding: 0.18rem 0.55rem;
   border-radius: 999px;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 900;
 }
 .music-link-btn:hover {
@@ -506,21 +507,21 @@ html[data-a11y="monochrome"] .notice {
   background: rgba(255, 255, 255, 0.24);
   border: 1.5px solid rgba(255, 255, 255, 0.65);
   border-radius: 6px;
-  padding: 0.05rem 0.42rem;
-  font-size: 0.82rem;
+  padding: 0.04rem 0.38rem;
+  font-size: 0.76rem;
   font-weight: 900;
-  margin-left: 0.25rem;
+  margin-left: 0.2rem;
   vertical-align: middle;
 }
 
 /* Animated Scenery Stage */
 .scenery-stage {
   position: relative;
-  height: 245px;
-  border-radius: 18px;
+  height: 185px;
+  border-radius: 16px;
   overflow: hidden;
   border: 3px solid var(--orange);
-  margin: 0.75rem 0 1.1rem;
+  margin: 0.4rem 0 0.65rem;
   background: #BAE6FD;
 }
 .scenery-svg {
@@ -530,27 +531,40 @@ html[data-a11y="monochrome"] .notice {
 }
 .scene-badge {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 10px;
+  left: 10px;
   background: rgba(255, 255, 255, 0.94);
   color: var(--orange-dark);
   border: 2px solid var(--orange);
-  padding: 0.25rem 0.75rem;
+  padding: 0.2rem 0.65rem;
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 900;
+}
+.scene-coin-hud {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(255, 251, 235, 0.96);
+  color: #7C2D12;
+  border: 2.5px solid #F59E0B;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 900;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
 }
 .slow-toast-bubble {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  max-width: 65%;
+  top: 10px;
+  right: 10px;
+  max-width: 62%;
   background: var(--orange);
   color: var(--white);
   border: 2px solid var(--white);
-  padding: 0.5rem 0.95rem;
-  border-radius: 16px;
-  font-size: 0.95rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 14px;
+  font-size: 0.9rem;
   font-weight: 900;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
   opacity: 0;
@@ -690,16 +704,29 @@ html[data-a11y="high-contrast"] .care-tag {
   100% { transform: translate(10px, 2px); }
 }
 
+/* Compact Bike HUD Row: Progress + Encouragement side-by-side */
+.bike-hud-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 0.65rem;
+  align-items: stretch;
+  margin: 0.55rem 0;
+}
+
 /* Encouragement Banner */
 .encourage-box {
   background: var(--orange-soft);
   border: 2.5px solid var(--orange);
   border-radius: 14px;
-  padding: 0.85rem 1rem;
-  margin: 0.9rem 0;
-  font-size: 1.25rem;
+  padding: 0.65rem 0.9rem;
+  margin: 0;
+  font-size: 1.05rem;
   font-weight: 900;
   color: var(--orange-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 .encourage-box.is-slow {
   background: #FFFBEB;
@@ -722,9 +749,9 @@ html[data-a11y="high-contrast"] .care-tag {
 .coin-progress-card {
   background: #FFFBEB;
   border: 2.5px solid #F59E0B;
-  border-radius: 16px;
-  padding: 0.9rem 1.1rem;
-  margin: 0.85rem 0;
+  border-radius: 14px;
+  padding: 0.6rem 0.85rem;
+  margin: 0;
   text-align: left;
   transition: box-shadow 0.25s ease, transform 0.2s ease;
 }
@@ -738,27 +765,27 @@ html[data-a11y="high-contrast"] .care-tag {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.35rem;
 }
 .coin-progress-title {
-  font-size: 1.05rem;
+  font-size: 0.92rem;
   font-weight: 900;
   color: #92400E;
 }
 .coin-progress-badge {
   background: var(--orange);
   color: var(--white);
-  font-size: 0.88rem;
+  font-size: 0.8rem;
   font-weight: 900;
-  padding: 0.22rem 0.7rem;
+  padding: 0.16rem 0.58rem;
   border-radius: 999px;
   font-variant-numeric: tabular-nums;
 }
 .coin-progress-track {
   position: relative;
-  height: 22px;
+  height: 16px;
   background: #FDE68A;
   border-radius: 999px;
   overflow: hidden;
@@ -785,8 +812,8 @@ html[data-a11y="high-contrast"] .care-tag {
   to { background-position: -200% 0; }
 }
 .coin-progress-hint {
-  margin-top: 0.45rem;
-  font-size: 0.94rem;
+  margin-top: 0.3rem;
+  font-size: 0.84rem;
   font-weight: 800;
   color: var(--orange-dark);
 }
@@ -870,14 +897,14 @@ html[data-a11y="high-contrast"] .care-tag {
 .metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.8rem;
-  margin: 1rem 0;
+  gap: 0.65rem;
+  margin: 0.55rem 0;
 }
 .metric {
   background: var(--white);
   border: 2.5px solid var(--orange-border);
-  border-radius: 16px;
-  padding: 0.95rem 0.5rem;
+  border-radius: 14px;
+  padding: 0.55rem 0.45rem;
 }
 .metric.metric-highlight {
   background: var(--orange);
@@ -886,11 +913,11 @@ html[data-a11y="high-contrast"] .care-tag {
 }
 .metric strong {
   display: block;
-  font-size: 2rem;
+  font-size: 1.65rem;
   font-weight: 900;
   color: var(--orange-dark);
   font-variant-numeric: tabular-nums;
-  line-height: 1.15;
+  line-height: 1.1;
 }
 .metric.metric-highlight strong,
 .metric.metric-highlight small {
@@ -899,18 +926,18 @@ html[data-a11y="high-contrast"] .care-tag {
 .metric small {
   color: var(--muted);
   font-weight: 700;
-  font-size: 0.88rem;
+  font-size: 0.82rem;
 }
 
 .bike-btn-row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin-top: 1rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.6rem;
 }
 .bike-btn-row button {
-  padding: 1rem 0.75rem;
-  font-size: 1.05rem;
+  padding: 0.72rem 0.5rem;
+  font-size: 0.94rem;
 }
 
 /* Mobile Tabbar */
@@ -920,7 +947,7 @@ html[data-a11y="high-contrast"] .care-tag {
   aside { display: none; }
   main { padding: 1rem; }
   .stats { grid-template-columns: repeat(2, 1fr); }
-  .two { grid-template-columns: 1fr; }
+  .two, .bike-hud-row { grid-template-columns: 1fr; }
   .metrics, .bike-btn-row { grid-template-columns: repeat(2, 1fr); }
   .tabbar {
     display: flex;
@@ -1077,19 +1104,18 @@ html[data-a11y="high-contrast"] .care-tag {
 
     <!-- 3. Bike Screen -->
     <section id="bike" class="page">
-      <div class="heading">
+      <div class="heading" style="margin-bottom:0.75rem">
         <div>
-          <h1>長輩腳踏車運動畫面</h1>
-          <div class="sub">橘白高對比大字體介面・支援山路／海邊沿路風景與慢速自動鼓勵</div>
+          <h1 style="font-size:1.35rem;margin-bottom:0">長輩腳踏車運動畫面</h1>
         </div>
-        <span class="status s-green" id="bikeStatusPill"><i class="dot"></i>正常運動</span>
+        <span class="status s-green" id="bikeStatusPill"><i class="dot"></i>✓ 正常運動</span>
       </div>
 
-      <div class="card">
+      <div class="card" style="padding:0.9rem 1rem">
         <div class="bike-toolbar">
-          <div class="field" style="min-width:250px;margin:0">
-            <label for="bikeMember">選擇使用者（模擬 NFC 感應）</label>
-            <select id="bikeMember" onchange="selectBikeMember()"></select>
+          <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap">
+            <label for="bikeMember" style="font-weight:800;font-size:0.9rem">📡 NFC 切換長輩：</label>
+            <select id="bikeMember" onchange="selectBikeMember()" style="border:2px solid var(--orange-border);border-radius:10px;padding:0.4rem 0.65rem;background:var(--white);color:var(--ink);font-weight:800"></select>
           </div>
           <div class="route-switcher" role="group" aria-label="切換沿路風景與音效">
             <button class="route-btn active" id="route-mountain" onclick="setRoute('mountain')">⛰️ 山路風景</button>
@@ -1355,22 +1381,29 @@ html[data-a11y="high-contrast"] .care-tag {
             </svg>
 
             <div class="scene-badge" id="sceneBadge">⛰️ 山路風景・前進中</div>
+            <div class="scene-coin-hud" id="sceneCoinHud">🪙 健康幣：20 枚</div>
             <div class="slow-toast-bubble" id="slowBubble" aria-live="polite">
               🧡 踏板慢下來囉，沒關係！照自己的節奏慢慢踩就很棒！
             </div>
             <div class="coin-pop-layer" id="coinPopLayer" aria-hidden="true"></div>
           </div>
 
-          <!-- Motivating Coin Collection Progress Bar -->
-          <div class="coin-progress-card" id="coinProgressCard">
-            <div class="coin-progress-top">
-              <span class="coin-progress-title">🪙 下一枚健康幣集點進度（每 15 圈得 1 枚金幣）</span>
-              <span class="coin-progress-badge" id="coinProgressCount">10 / 15 圈</span>
+          <!-- Side-by-Side HUD: Coin Collection Progress + Encouragement -->
+          <div class="bike-hud-row">
+            <div class="coin-progress-card" id="coinProgressCard">
+              <div class="coin-progress-top">
+                <span class="coin-progress-title">🪙 集金幣進度（每 15 圈 +1 枚）</span>
+                <span class="coin-progress-badge" id="coinProgressCount">10 / 15 圈</span>
+              </div>
+              <div class="coin-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="10" id="coinProgressTrack">
+                <div class="coin-progress-fill" id="coinProgressFill" style="width: 67%"></div>
+              </div>
+              <div class="coin-progress-hint" id="coinProgressHint">🔥 堅持一下！再踩 5 圈就能叮咚集到 1 枚健康幣囉！</div>
             </div>
-            <div class="coin-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="10" id="coinProgressTrack">
-              <div class="coin-progress-fill" id="coinProgressFill" style="width: 67%"></div>
+
+            <div class="encourage-box" id="encourage" aria-live="polite">
+              太棒了！您做得很好，繼續享受沿路風景吧！🌷
             </div>
-            <div class="coin-progress-hint" id="coinProgressHint">🔥 堅持一下！再踩 5 圈就能叮咚集到 1 枚健康幣囉！</div>
           </div>
 
           <!-- 4 High-Contrast Metrics -->
@@ -1393,22 +1426,18 @@ html[data-a11y="high-contrast"] .care-tag {
             </div>
           </div>
 
-          <!-- Encouragement Box -->
-          <div class="encourage-box" id="encourage" aria-live="polite">
-            太棒了！您做得很好，繼續享受沿路風景吧！🌷
-          </div>
-
-          <!-- 4 Action Buttons -->
+          <!-- 5 Action Buttons (Start + Pedal + Slow + Pause + Help) -->
           <div class="bike-btn-row">
-            <button class="primary" id="btnSimRide" onclick="simulateRide()">▶ 模擬踩踏 +10 圈 <span class="kbd-tag">空白鍵</span></button>
-            <button class="soft" onclick="simulateSlowDown()">🐢 模擬踏板變慢</button>
+            <button class="success" id="btnStartRide" onclick="startRide()">▶ 開始運動</button>
+            <button class="primary" id="btnSimRide" onclick="simulateRide()">⚡ 踩踏 +10 圈 <span class="kbd-tag">空白鍵</span></button>
+            <button class="soft" onclick="simulateSlowDown()">🐢 模擬變慢</button>
             <button class="warn" onclick="pauseRide()">Ⅱ 暫停休息</button>
-            <button class="danger" onclick="reportDiscomfort()">🚨 我身體不舒服</button>
+            <button class="danger" onclick="reportDiscomfort()">🚨 身體不舒服</button>
           </div>
         </div>
 
-        <div class="notice" style="margin-top:0.95rem">
-          快捷鍵提示：在運動畫面按鍵盤 <b>空白鍵（Space）</b> 或 <b>＋ 鍵</b> 可直接「模擬踩踏 +10 圈」！騎乘中若數秒未踩踏，速度會自然放慢並自動跳出鼓勵話語；也可點擊「🐢 模擬踏板變慢」立即展示慢速鼓勵效果。
+        <div class="notice" style="margin-top:0.6rem;padding:0.55rem 0.85rem;font-size:0.82rem">
+          快捷鍵：按 <b>空白鍵（Space）</b> 或 <b>＋ 鍵</b> 可直接「踩踏 +10 圈」；點「▶ 開始運動」即可啟動騎乘動畫。
         </div>
       </div>
     </section>
@@ -1958,6 +1987,7 @@ function selectBikeMember() {
   $("laps").textContent = m.laps;
   $("duration").textContent = formatDuration(m.seconds);
   $("bikeCoins").textContent = m.coins;
+  $("sceneCoinHud").textContent = `🪙 健康幣：${m.coins} 枚`;
 
   const pill = $("bikeStatusPill");
   pill.className = `status s-${m.status}`;
@@ -1979,6 +2009,34 @@ function selectBikeMember() {
 
   updateCoinProgressUI(m, 0);
   updateSceneMotion();
+}
+
+function startRide() {
+  const m = members.find((x) => x.id === selected);
+  if (!m) return;
+  if (m.status === "red") {
+    const ok = confirm(`「${m.name}」目前為紅燈（需要協助）狀態。\n確定已由工作人員現場確認安全，要重新開始運動嗎？`);
+    if (!ok) return;
+  }
+  m.status = "green";
+  m.speed = Math.max(8, m.speed || 0);
+
+  $("speed").textContent = m.speed;
+  $("bikeCoins").textContent = m.coins;
+  $("sceneCoinHud").textContent = `🪙 健康幣：${m.coins} 枚`;
+
+  const pill = $("bikeStatusPill");
+  pill.className = "status s-green";
+  pill.innerHTML = `<i class="dot"></i>${statusText.green}`;
+
+  const enc = $("encourage");
+  enc.classList.remove("is-slow", "is-red");
+  enc.textContent = `🚴 ${m.name}，開始運動囉！慢慢踩、享受沿路風景吧！`;
+  $("slowBubble").classList.remove("show");
+
+  updateCoinProgressUI(m, 0);
+  updateSceneMotion();
+  renderDashboard();
 }
 
 function simulateRide() {
@@ -2009,6 +2067,7 @@ function simulateRide() {
   $("laps").textContent = m.laps;
   $("duration").textContent = formatDuration(m.seconds);
   $("bikeCoins").textContent = m.coins;
+  $("sceneCoinHud").textContent = `🪙 健康幣：${m.coins} 枚`;
 
   const pill = $("bikeStatusPill");
   pill.className = "status s-green";
