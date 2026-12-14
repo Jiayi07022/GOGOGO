@@ -1409,13 +1409,53 @@ html[data-a11y="high-contrast"] .care-tag {
 
 .bike-btn-row {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.55rem;
-  margin-top: 0.6rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.55rem;
 }
 .bike-btn-row button {
-  padding: 0.72rem 0.5rem;
-  font-size: 0.94rem;
+  padding: 0.5rem 0.32rem;
+  font-size: 0.84rem;
+  border-radius: 10px;
+}
+
+/* Global Party Popper & Falling Ribbons Overlay */
+.global-confetti-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 250;
+  overflow: hidden;
+}
+.popper-piece {
+  position: absolute;
+  width: 11px;
+  height: 15px;
+  border-radius: 3px;
+  animation: popperBurst 2.4s cubic-bezier(0.16, 0.85, 0.32, 1) forwards;
+}
+.ribbon-drop {
+  position: absolute;
+  top: -18px;
+  width: 9px;
+  height: 22px;
+  border-radius: 999px;
+  animation: ribbonFall 2.8s ease-in forwards;
+}
+@keyframes popperBurst {
+  0% { transform: translate(0, 0) rotate(0deg) scale(0.7); opacity: 1; }
+  25% { opacity: 1; }
+  100% { transform: translate(var(--tx, 140px), var(--ty, -220px)) rotate(620deg) scale(1); opacity: 0; }
+}
+@keyframes ribbonFall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  85% { opacity: 0.95; }
+  100% { transform: translate(var(--dx, 40px), 105vh) rotate(540deg); opacity: 0; }
+}
+.finish-hero-emoji {
+  font-size: 2.8rem;
+  line-height: 1.1;
+  margin-bottom: 0.35rem;
 }
 
 /* Fullscreen Bike Mode: True Edge-to-Edge 100vw x 100vh Animated Scenery + Floating HUD */
@@ -1590,11 +1630,11 @@ body.bike-fullscreen .slow-toast-bubble {
   transform: translateX(-50%);
 }
 .fs-icon-btn {
-  width: 48px;
-  height: 40px;
+  width: 38px;
+  height: 32px;
   padding: 0;
-  border-radius: 10px;
-  font-size: 1.15rem;
+  border-radius: 9px;
+  font-size: 0.96rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2301,13 +2341,14 @@ body.bike-fullscreen .slow-toast-bubble {
             </div>
           </div>
 
-          <!-- 5 Action Buttons (Normal View) -->
+          <!-- 6 Compact Action Buttons (Normal View) -->
           <div class="bike-btn-row">
-            <button class="success" id="btnStartRide" onclick="startRide()">▶ 開始運動</button>
-            <button class="primary" id="btnSimRide" onclick="simulateRide()">⚡ 踩踏 +10 圈 <span class="kbd-tag">空白鍵</span></button>
-            <button class="soft" onclick="simulateSlowDown()">🐢 模擬變慢</button>
-            <button class="warn" onclick="pauseRide()">Ⅱ 暫停休息</button>
-            <button class="danger" onclick="reportDiscomfort()">🚨 身體不舒服</button>
+            <button class="success" id="btnStartRide" onclick="startRide()">▶ 開始</button>
+            <button class="primary" id="btnSimRide" onclick="simulateRide()">⚡ +10圈 <span class="kbd-tag">空白</span></button>
+            <button class="soft" onclick="simulateSlowDown()">🐢 變慢</button>
+            <button class="warn" onclick="pauseRide()">Ⅱ 暫停</button>
+            <button class="soft" style="border-color:var(--orange);color:var(--orange-dark)" onclick="finishRide()">🏁 結束</button>
+            <button class="danger" onclick="reportDiscomfort()">🚨 不舒服</button>
           </div>
 
           <!-- Minimal Icon Operator Bar (Fullscreen View Only) -->
@@ -2316,6 +2357,7 @@ body.bike-fullscreen .slow-toast-bubble {
             <button class="primary fs-icon-btn" onclick="simulateRide()" title="模擬踩踏 +10 圈（空白鍵）">⚡</button>
             <button class="soft fs-icon-btn" onclick="simulateSlowDown()" title="模擬踏板變慢">🐢</button>
             <button class="warn fs-icon-btn" onclick="pauseRide()" title="暫停休息">Ⅱ</button>
+            <button class="soft fs-icon-btn" style="border-color:var(--orange)" onclick="finishRide()" title="結束運動並給予鼓勵回饋">🏁</button>
             <button class="danger fs-icon-btn" onclick="reportDiscomfort()" title="我身體不舒服">🚨</button>
             <button class="soft fs-icon-btn" onclick="triggerGoalCelebration(true)" title="達標慶祝">🎉</button>
             <button class="soft fs-icon-btn" onclick="showCareTip('hydration')" title="補水／伸展提醒">💧</button>
@@ -2583,6 +2625,26 @@ body.bike-fullscreen .slow-toast-bubble {
     </div>
   </div>
 </div>
+
+<!-- Finish Exercise Celebration Modal -->
+<div class="modal-overlay" id="finishRideModal" hidden onclick="if(event.target===this)closeFinishModal()">
+  <div class="modal-box" style="text-align:center" role="dialog" aria-modal="true" aria-labelledby="finishModalTitle">
+    <div class="finish-hero-emoji" aria-hidden="true">🎉🎊</div>
+    <h2 id="finishModalTitle" style="font-size:1.45rem;margin:0 0 0.4rem">今日運動完成！辛苦了！</h2>
+    <p id="finishEncourageMsg" style="font-size:1.05rem;font-weight:800;color:var(--ink);margin:0.4rem 0 0.85rem"></p>
+    <div class="family-card-grid" id="finishSummaryGrid"></div>
+    <div class="notice" style="margin:0.75rem 0;text-align:left">
+      💧 <b>貼心收操提醒：</b>結束運動後請慢慢起身、喝口溫水潤潤喉，並輕輕活動肩膀與腳踝喔！
+    </div>
+    <div class="actions" style="justify-content:center;margin-top:0.85rem">
+      <button class="soft" onclick="closeFinishModal();openFamilyCard(selected)">💌 產生家屬分享小卡</button>
+      <button class="primary" onclick="closeFinishModal()">👍 好的，休息一下</button>
+    </div>
+  </div>
+</div>
+
+<!-- Global Party Popper & Ribbons Overlay -->
+<div class="global-confetti-overlay" id="globalConfetti" aria-hidden="true"></div>
 
 <script>
 const LAPS_PER_COIN = 15;
@@ -3990,6 +4052,84 @@ function simulateSlowDown() {
   showSlowEncouragement();
   updateSceneMotion();
   renderDashboard();
+}
+
+const FINISH_ENCOURAGEMENTS = [
+  "您今天真的太棒了！穩穩完成每一次踩踏，身體越來越有活力囉！🌷",
+  "辛苦您了！今天的努力都在為健康加分，給自己一個大大的掌聲！👏",
+  "做得非常好！保持這樣的好精神，明天我們再一起去看美麗的風景吧！☀️",
+  "太優秀了！運動完記得喝口溫水、放鬆一下，您是最棒的樂活達人！🧡"
+];
+
+function launchPartyPoppers() {
+  const overlay = $("globalConfetti");
+  if (!overlay) return;
+  const colors = ["#EA580C", "#F59E0B", "#FDE047", "#16A34A", "#38BDF8", "#F472B6", "#A855F7"];
+
+  // Left & Right Party Popper Bursts
+  [0, 1].forEach((side) => {
+    for (let i = 0; i < 28; i++) {
+      const p = document.createElement("span");
+      p.className = "popper-piece";
+      p.style.left = side === 0 ? "6%" : "94%";
+      p.style.bottom = "14%";
+      p.style.background = colors[i % colors.length];
+      const tx = (side === 0 ? 1 : -1) * (120 + Math.random() * 440);
+      const ty = -(180 + Math.random() * 380);
+      p.style.setProperty("--tx", `${tx.toFixed(0)}px`);
+      p.style.setProperty("--ty", `${ty.toFixed(0)}px`);
+      p.style.animationDelay = `${(Math.random() * 0.2).toFixed(2)}s`;
+      overlay.appendChild(p);
+      setTimeout(() => p.remove(), 2700);
+    }
+  });
+
+  // Falling Ribbons across the top of the screen
+  for (let i = 0; i < 36; i++) {
+    const r = document.createElement("span");
+    r.className = "ribbon-drop";
+    r.style.left = `${Math.round(Math.random() * 98)}%`;
+    r.style.background = colors[i % colors.length];
+    r.style.setProperty("--dx", `${Math.round((Math.random() - 0.5) * 140)}px`);
+    r.style.animationDelay = `${(Math.random() * 0.65).toFixed(2)}s`;
+    overlay.appendChild(r);
+    setTimeout(() => r.remove(), 3600);
+  }
+}
+
+function finishRide() {
+  const m = members.find((x) => x.id === selected);
+  if (!m) return;
+
+  m.speed = 0;
+  if (m.status !== "red") m.status = "green";
+  $("speed").textContent = "0";
+  stopInPageMusic(false);
+  updateSceneMotion();
+
+  const msg = `${m.name}，${FINISH_ENCOURAGEMENTS[Math.floor(Math.random() * FINISH_ENCOURAGEMENTS.length)]}`;
+  const enc = $("encourage");
+  enc.classList.remove("is-slow", "is-red");
+  enc.textContent = `🎉 ${msg}`;
+
+  $("finishModalTitle").textContent = `🎉 ${m.name}，今日運動完成！`;
+  $("finishEncourageMsg").textContent = msg;
+  $("finishSummaryGrid").innerHTML = `
+    <div class="family-stat"><strong>${formatDuration(m.seconds)}</strong><small>運動時間</small></div>
+    <div class="family-stat"><strong>${m.laps} 圈</strong><small>總踏板圈數</small></div>
+    <div class="family-stat"><strong>${m.coins} 枚</strong><small>累積健康幣 🪙</small></div>`;
+
+  launchPartyPoppers();
+  playDingDong();
+  speakEncourage(`${m.name}，今日運動完成，您今天真的太棒了，辛苦囉！`, true);
+
+  $("finishRideModal").hidden = false;
+  persistAppState();
+  renderDashboard();
+}
+
+function closeFinishModal() {
+  $("finishRideModal").hidden = true;
 }
 
 function pauseRide() {
