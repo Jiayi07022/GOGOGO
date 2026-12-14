@@ -543,34 +543,74 @@ html[data-a11y="monochrome"] .notice {
 }
 .scene-coin-hud {
   position: absolute;
-  bottom: 10px;
+  top: 10px;
   right: 10px;
-  background: rgba(255, 251, 235, 0.96);
+  width: 215px;
+  background: rgba(255, 251, 235, 0.95);
   color: #7C2D12;
-  border: 2.5px solid #F59E0B;
-  padding: 0.28rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.92rem;
-  font-weight: 900;
+  border: 2px solid #F59E0B;
+  padding: 0.36rem 0.58rem;
+  border-radius: 12px;
+  text-align: left;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  z-index: 4;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.scene-coin-hud.celebrate {
+  background: #FEF3C7;
+  border-color: var(--orange);
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45);
+  transform: scale(1.04);
+}
+.scene-coin-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 900;
+  margin-bottom: 0.22rem;
+}
+.scene-coin-track {
+  height: 10px;
+  background: #FDE68A;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1.5px solid #F59E0B;
+}
+.scene-coin-fill {
+  height: 100%;
+  width: 67%;
+  background: linear-gradient(90deg, #F59E0B, #EA580C);
+  border-radius: 999px;
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.scene-coin-sub {
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--orange-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .slow-toast-bubble {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  max-width: 62%;
+  bottom: 10px;
+  left: 10px;
+  max-width: 72%;
   background: var(--orange);
   color: var(--white);
   border: 2px solid var(--white);
-  padding: 0.42rem 0.85rem;
+  padding: 0.38rem 0.8rem;
   border-radius: 14px;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   font-weight: 900;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
   opacity: 0;
-  transform: translateY(-8px) scale(0.96);
+  transform: translateY(8px) scale(0.96);
   transition: opacity 0.25s ease, transform 0.25s ease;
   pointer-events: none;
+  z-index: 5;
 }
 .slow-toast-bubble.show {
   opacity: 1;
@@ -1533,29 +1573,28 @@ html[data-a11y="high-contrast"] .care-tag {
             </svg>
 
             <div class="scene-badge" id="sceneBadge">⛰️ 山路風景・前進中</div>
-            <div class="scene-coin-hud" id="sceneCoinHud">🪙 健康幣：20 枚</div>
+
+            <!-- Compact Coin Progress HUD inside Top-Right of Scenery -->
+            <div class="scene-coin-hud" id="coinProgressCard">
+              <div class="scene-coin-top">
+                <span id="sceneCoinHud">🪙 20 枚</span>
+                <span id="coinProgressCount">10 / 15 圈</span>
+              </div>
+              <div class="scene-coin-track" role="progressbar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="10" id="coinProgressTrack">
+                <div class="scene-coin-fill" id="coinProgressFill" style="width: 67%"></div>
+              </div>
+              <div class="scene-coin-sub" id="coinProgressHint">🔥 再踩 5 圈就 +1 🪙</div>
+            </div>
+
             <div class="slow-toast-bubble" id="slowBubble" aria-live="polite">
               🧡 踏板慢下來囉，沒關係！照自己的節奏慢慢踩就很棒！
             </div>
             <div class="coin-pop-layer" id="coinPopLayer" aria-hidden="true"></div>
           </div>
 
-          <!-- Side-by-Side HUD: Coin Collection Progress + Encouragement -->
-          <div class="bike-hud-row">
-            <div class="coin-progress-card" id="coinProgressCard">
-              <div class="coin-progress-top">
-                <span class="coin-progress-title">🪙 集金幣進度（每 15 圈 +1 枚）</span>
-                <span class="coin-progress-badge" id="coinProgressCount">10 / 15 圈</span>
-              </div>
-              <div class="coin-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="10" id="coinProgressTrack">
-                <div class="coin-progress-fill" id="coinProgressFill" style="width: 67%"></div>
-              </div>
-              <div class="coin-progress-hint" id="coinProgressHint">🔥 堅持一下！再踩 5 圈就能叮咚集到 1 枚健康幣囉！</div>
-            </div>
-
-            <div class="encourage-box" id="encourage" aria-live="polite">
-              太棒了！您做得很好，繼續享受沿路風景吧！🌷
-            </div>
+          <!-- Encouragement Banner -->
+          <div class="encourage-box" id="encourage" aria-live="polite" style="margin:0.5rem 0">
+            太棒了！您做得很好，繼續享受沿路風景吧！🌷
           </div>
 
           <!-- 4 High-Contrast Metrics -->
@@ -2027,20 +2066,20 @@ function updateCoinProgressUI(m, justEarned) {
     track.setAttribute("aria-valuenow", String(cur));
 
     if (remain <= 5) {
-      hint.textContent = `🔥 堅持一下！再踩 ${remain} 圈就能叮咚集到 1 枚健康幣囉！`;
+      hint.textContent = `🔥 再踩 ${remain} 圈就 +1 🪙`;
     } else if (cur === 0) {
-      hint.textContent = `✨ 全新集點開始！踩滿 ${LAPS_PER_COIN} 圈就能叮咚獲得 1 枚健康幣！`;
+      hint.textContent = `✨ 踩滿 ${LAPS_PER_COIN} 圈 +1 🪙`;
     } else {
-      hint.textContent = `💪 做得很好！再踩 ${remain} 圈就能集到下一枚健康幣！`;
+      hint.textContent = `💪 再踩 ${remain} 圈 +1 🪙`;
     }
   };
 
   if (justEarned > 0) {
     card.classList.add("celebrate");
     fill.style.width = "100%";
-    count.textContent = `${LAPS_PER_COIN} / ${LAPS_PER_COIN} 圈 ✓`;
+    count.textContent = `${LAPS_PER_COIN} / ${LAPS_PER_COIN} ✓`;
     track.setAttribute("aria-valuenow", String(LAPS_PER_COIN));
-    hint.textContent = `🎉 叮咚！成功集滿獲得 +${justEarned} 枚健康幣！繼續往前邁進！`;
+    hint.textContent = `🎉 叮咚！獲得 +${justEarned} 🪙`;
     progressResetTimer = setTimeout(renderRemainder, 950);
   } else {
     renderRemainder();
@@ -2326,7 +2365,7 @@ function selectBikeMember() {
   $("laps").textContent = m.laps;
   $("duration").textContent = formatDuration(m.seconds);
   $("bikeCoins").textContent = m.coins;
-  $("sceneCoinHud").textContent = `🪙 健康幣：${m.coins} 枚`;
+  $("sceneCoinHud").textContent = `🪙 ${m.coins} 枚`;
 
   const pill = $("bikeStatusPill");
   pill.className = `status s-${m.status}`;
@@ -2362,7 +2401,7 @@ function startRide() {
 
   $("speed").textContent = m.speed;
   $("bikeCoins").textContent = m.coins;
-  $("sceneCoinHud").textContent = `🪙 健康幣：${m.coins} 枚`;
+  $("sceneCoinHud").textContent = `🪙 ${m.coins} 枚`;
 
   const pill = $("bikeStatusPill");
   pill.className = "status s-green";
@@ -2406,7 +2445,7 @@ function simulateRide() {
   $("laps").textContent = m.laps;
   $("duration").textContent = formatDuration(m.seconds);
   $("bikeCoins").textContent = m.coins;
-  $("sceneCoinHud").textContent = `🪙 健康幣：${m.coins} 枚`;
+  $("sceneCoinHud").textContent = `🪙 ${m.coins} 枚`;
 
   const pill = $("bikeStatusPill");
   pill.className = "status s-green";
