@@ -3249,7 +3249,12 @@ function renderDashboard() {
         <td><span class="status s-${m.status}"><i class="dot"></i>${statusText[m.status]}</span></td>
         <td>${m.speed}</td>
         <td>${m.laps} 圈</td>
-        <td><button class="soft" onclick="openMemberFromDash(${m.id})">查看</button></td>
+        <td>
+          <div class="actions">
+            <button class="primary" style="padding:0.42rem 0.72rem;font-size:0.84rem" onclick="openBikeFromDash(${m.id})">🚲 運動畫面</button>
+            <button class="soft" style="padding:0.42rem 0.65rem;font-size:0.84rem" onclick="openMemberFromDash(${m.id})">🪪 資料</button>
+          </div>
+        </td>
       </tr>`
     )
     .join("");
@@ -3282,6 +3287,14 @@ function renderDashboardTrend() {
   if (!m) return;
   box.innerHTML = renderPersonalTrendHtml(m);
 }
+function openBikeFromDash(id) {
+  pausePreviousRider(selected, id);
+  selected = id;
+  setupSelects();
+  $("bikeMember").value = id;
+  switchPage("bike");
+}
+
 function openMemberFromDash(id) {
   selected = id;
   switchPage("members");
