@@ -3548,12 +3548,26 @@ function saveMember(id) {
   renderDashboard();
 }
 
+function pausePreviousRider(prevId, nextId) {
+  if (!prevId || prevId === nextId) return;
+  const prev = members.find((x) => x.id === prevId);
+  if (!prev) return;
+  if (prev.speed > 0 || prev.status === "green") {
+    prev.speed = 0;
+    if (prev.status === "green") prev.status = "yellow";
+  }
+  visualSpeed = 0;
+  stopInPageMusic(false);
+}
+
 function simulateNFC(id) {
+  const prevId = selected;
+  pausePreviousRider(prevId, id);
   selected = id;
   const m = members.find((x) => x.id === id);
   setupSelects();
   $("bikeMember").value = id;
-  alert(`模擬 NFC 感應成功：${m.name}（${m.tag}）`);
+  alert(`模擬 NFC 感應成功：${m.name}（${m.tag}）${prevId !== id ? "\n（前一位長輩已自動暫停）" : ""}`);
   switchPage("bike");
 }
 
@@ -3623,15 +3637,17 @@ function setupSelects() {
 
 /* Bike Interactions */
 function selectBikeMember() {
-  selected = Number($("bikeMember").value);
+  const nextId = Number($("bikeMember").value);
+  if (nextId && nextId !== selected) {
+    pausePreviousRider(selected, nextId);
+    selected = nextId;
+    renderDashboard();
+  }
   const m = members.find((x) => x.id === selected);
   if (!m) return;
 
   $("bikeGreeting").textContent = `${m.name}，今天一起來運動！`;
   updateMusicChipUI();
-  if (musicPlaying) {
-    startInPageMusic(true);
-  }
   $("speed").textContent = m.speed;
   $("laps").textContent = m.laps;
   $("duration").textContent = formatDuration(m.seconds);
