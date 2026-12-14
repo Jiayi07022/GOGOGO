@@ -6,22 +6,22 @@
 <title>日照智慧運動管理系統</title>
 <style>
 :root {
-  --orange-dark: #B83B0A;
-  --orange: #EA580C;
-  --orange-bright: #F97316;
-  --orange-soft: #FFF3E6;
-  --orange-border: #FDBA74;
+  --orange-dark: #B5643B;
+  --orange: #E89668;
+  --orange-bright: #F4B692;
+  --orange-soft: #FFF6EE;
+  --orange-border: #F4D2BA;
   --white: #FFFFFF;
-  --bg: #FFF9F3;
-  --ink: #1C1917;
-  --muted: #57534E;
-  --line: #F3D9C0;
-  --green: #15803D;
-  --green-bg: #DCFCE7;
-  --yellow: #A16207;
-  --yellow-bg: #FEF3C7;
-  --red: #B91C1C;
-  --red-bg: #FEE2E2;
+  --bg: #FFFBF7;
+  --ink: #3B332E;
+  --muted: #786D66;
+  --line: #F2E2D5;
+  --green: #3E8E63;
+  --green-bg: #EBF7F0;
+  --yellow: #B27B2B;
+  --yellow-bg: #FDF6E2;
+  --red: #C45B5B;
+  --red-bg: #FDEEEE;
   --ride-speed: 2.2s;
   --wheel-speed: 1.1s;
 }
@@ -173,12 +173,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .primary { background: var(--orange); color: var(--white); }
 .primary:hover { background: var(--orange-dark); }
 .soft { background: var(--orange-soft); color: var(--orange-dark); border-color: var(--orange-border); }
-.soft:hover { background: #FFE4C7; }
+.soft:hover { background: #FDEBD9; }
 .danger { background: var(--red); color: var(--white); }
-.danger:hover { background: #991B1B; }
+.danger:hover { background: #A94747; }
 .success { background: var(--green); color: var(--white); }
-.warn { background: #F59E0B; color: #1C1917; }
-.warn:hover { background: #D97706; color: var(--white); }
+.warn { background: #F3C677; color: #4A3519; }
+.warn:hover { background: #E5B25C; color: #3B2810; }
 .outline-white { background: rgba(255,255,255,0.16); color: var(--white); border-color: rgba(255,255,255,0.55); }
 .outline-white:hover { background: var(--white); color: var(--orange-dark); }
 
@@ -548,29 +548,29 @@ html[data-a11y="monochrome"] .notice {
 
 /* Animated Scenery Stage */
 .scenery-stage {
-  --bike-frame: #EA580C;
-  --bike-vest: #F97316;
-  --bike-scarf: #FDE047;
-  --bike-scarf-stroke: #D97706;
+  --bike-frame: #E08A5B;
+  --bike-vest: #F2A87E;
+  --bike-scarf: #FCE296;
+  --bike-scarf-stroke: #D9A24E;
   position: relative;
   height: 185px;
   border-radius: 16px;
   overflow: hidden;
-  border: 3px solid var(--orange);
+  border: 2.5px solid var(--orange-border);
   margin: 0.4rem 0 0.65rem;
   background: #BAE6FD;
 }
 .scenery-stage[data-route="coast"] {
-  --bike-frame: #0284C7;
-  --bike-vest: #0EA5E9;
-  --bike-scarf: #FB923C;
-  --bike-scarf-stroke: #C2410C;
+  --bike-frame: #6BAED6;
+  --bike-vest: #8EC5E5;
+  --bike-scarf: #F5B895;
+  --bike-scarf-stroke: #CE8A63;
 }
 .scenery-stage[data-route="animals"] {
-  --bike-frame: #15803D;
-  --bike-vest: #22C55E;
-  --bike-scarf: #FDE047;
-  --bike-scarf-stroke: #CA8A04;
+  --bike-frame: #6AA87B;
+  --bike-vest: #8FC49D;
+  --bike-scarf: #FCE296;
+  --bike-scarf-stroke: #D6A548;
 }
 .scenery-svg {
   width: 100%;
@@ -1601,7 +1601,7 @@ body.bike-fullscreen .metric {
   padding: 0.35rem 0.4rem;
 }
 body.bike-fullscreen .metric.metric-highlight {
-  background: rgba(234, 88, 12, 0.94);
+  background: rgba(232, 150, 104, 0.94);
 }
 body.bike-fullscreen .metric strong {
   font-size: 1.45rem;
