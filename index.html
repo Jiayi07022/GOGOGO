@@ -1845,7 +1845,7 @@ body.bike-fullscreen .slow-toast-bubble {
               <option value="sunset">🌅 黃昏夕陽</option>
               <option value="sakura">🌸 櫻花微風</option>
             </select>
-            <button class="route-btn active" id="voiceToggle" onclick="toggleVoice()" aria-pressed="true">🗣️ 語音：開</button>
+            <button class="route-btn active" id="voiceToggle" onclick="toggleVoice()" aria-pressed="true">👏 歡呼：開</button>
             <button class="route-btn active" id="soundToggle" onclick="toggleSound()" aria-pressed="true">🔊 叮咚：開</button>
             <button class="route-btn" id="fullscreenToggle" onclick="toggleBikeFullscreen()" title="切換長輩全螢幕運動模式">⛶ 全螢幕</button>
           </div>
@@ -2914,89 +2914,98 @@ function toggleSound() {
   if (soundEnabled) playDingDong();
 }
 
-let preferredZhVoice = null;
-
-function pickWarmTaiwanVoice() {
-  if (!("speechSynthesis" in window)) return null;
-  const voices = window.speechSynthesis.getVoices() || [];
-  if (!voices.length) return null;
-
-  const zhTw = voices.filter((v) => /zh[-_]?tw|cmn[-_]?hant/i.test(v.lang));
-  const pool = zhTw.length ? zhTw : voices.filter((v) => /zh/i.test(v.lang));
-  if (!pool.length) return null;
-
-  const priorities = [
-    (v) => /hsiaochen|hsiaoyu/i.test(v.name) && /natural|online/i.test(v.name),
-    (v) => /yunjhe/i.test(v.name) && /natural|online/i.test(v.name),
-    (v) => /natural|neural|online/i.test(v.name),
-    (v) => /google/i.test(v.name),
-    (v) => /meijia|sin-ji|ting-ting/i.test(v.name)
-  ];
-  for (const test of priorities) {
-    const found = pool.find(test);
-    if (found) return found;
-  }
-  return pool[0];
-}
-
-if ("speechSynthesis" in window) {
-  preferredZhVoice = pickWarmTaiwanVoice();
-  window.speechSynthesis.onvoiceschanged = () => {
-    preferredZhVoice = pickWarmTaiwanVoice();
-  };
-}
-
 function toggleVoice() {
   voiceEnabled = !voiceEnabled;
   const btn = $("voiceToggle");
   btn.classList.toggle("active", voiceEnabled);
   btn.setAttribute("aria-pressed", voiceEnabled ? "true" : "false");
-  btn.textContent = voiceEnabled ? "🗣️ 語音：開" : "🔇 語音：關";
+  btn.textContent = voiceEnabled ? "👏 歡呼：開" : "🔇 歡呼：關";
   if (voiceEnabled) {
-    speakEncourage("語音陪伴已開啟囉，我們一起開開心心運動吧！", true);
-  } else if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
+    playCheerApplause("short");
+  }
+}
+
+/* Warm Crowd Applause & Cheerful Fanfare (Replaces Robotic TTS Text Reading) */
+function playClapBurst(startOffset, gainPeak, panCenterFreq) {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  if (!audioCtx) audioCtx = new AudioContextClass();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+
+  const sampleRate = audioCtx.sampleRate;
+  const len = Math.floor(sampleRate * 0.09);
+  const buffer = audioCtx.createBuffer(1, len, sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    // Crisp soft hand-clap decay envelope
+    const env = Math.exp(-i / (sampleRate * 0.018));
+    data[i] = (Math.random() * 2 - 1) * env;
+  }
+
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffer;
+
+  const bandpass = audioCtx.createBiquadFilter();
+  bandpass.type = "bandpass";
+  bandpass.frequency.setValueAtTime(panCenterFreq || 1150, audioCtx.currentTime + startOffset);
+  bandpass.Q.setValueAtTime(1.4, audioCtx.currentTime + startOffset);
+
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(gainPeak, audioCtx.currentTime + startOffset);
+
+  src.connect(bandpass);
+  bandpass.connect(gain);
+  gain.connect(audioCtx.destination);
+  src.start(audioCtx.currentTime + startOffset);
+}
+
+function playCheerApplause(mode) {
+  if (!voiceEnabled) return;
+  try {
+    const isFull = mode !== "short";
+    const clapCount = isFull ? 28 : 10;
+    const span = isFull ? 1.85 : 0.75;
+
+    for (let i = 0; i < clapCount; i++) {
+      const t = (i / clapCount) * span + Math.random() * 0.09;
+      const peak = (isFull ? 0.14 : 0.1) * (0.6 + Math.random() * 0.5);
+      const freq = 900 + Math.random() * 750;
+      playClapBurst(t, peak, freq);
+    }
+
+    // Uplifting celebratory horn/chime fanfare chord
+    if (isFull) {
+      playWarmTone(523.25, 0.05, 0.45, 0.12);
+      playWarmTone(659.25, 0.18, 0.5, 0.13);
+      playWarmTone(783.99, 0.31, 0.55, 0.13);
+      playWarmTone(1046.5, 0.45, 0.95, 0.14);
+    } else {
+      playWarmTone(659.25, 0.04, 0.35, 0.1);
+      playWarmTone(783.99, 0.15, 0.48, 0.11);
+    }
+  } catch (err) {
+    // Ignore audio errors
   }
 }
 
 function speakEncourage(text, force) {
   if (!voiceEnabled) return;
   const now = Date.now();
-  if (!force && now - lastSpokenAt < 2600) return;
+  if (!force && now - lastSpokenAt < 2200) return;
   lastSpokenAt = now;
 
-  // Prefer caregiver/family recorded REAL human voice if available!
+  // If caregiver/family recorded a REAL human voice, play it!
   const m = members.find((x) => x.id === selected);
   if (m && m.humanVoiceUrl) {
     try {
       const audio = new Audio(m.humanVoiceUrl);
       audio.play().catch(() => {});
       return;
-    } catch (err) {
-      // Fallback to browser TTS if playback fails
-    }
+    } catch (err) {}
   }
 
-  if (!("speechSynthesis" in window)) return;
-  try {
-    const clean = String(text)
-      .replace(/[🎉🪙🔥✨💪🌷👏☀️🧡🌟💛🚨🚴✓▲✖]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-    if (!clean) return;
-    window.speechSynthesis.cancel();
-    if (!preferredZhVoice) preferredZhVoice = pickWarmTaiwanVoice();
-
-    const utter = new SpeechSynthesisUtterance(clean);
-    if (preferredZhVoice) utter.voice = preferredZhVoice;
-    utter.lang = "zh-TW";
-    utter.rate = 0.96;
-    utter.pitch = 1.03;
-    utter.volume = 0.95;
-    window.speechSynthesis.speak(utter);
-  } catch (err) {
-    // Ignore speech synthesis errors
-  }
+  // Otherwise play warm applause/cheer (no robotic TTS text reading!)
+  playCheerApplause(force ? "full" : "short");
 }
 
 /* Warm-up / Hydration / Cool-down Care Tips */
