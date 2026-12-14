@@ -653,6 +653,109 @@ html[data-a11y="high-contrast"] .care-tag {
   .modal-grid-2 { grid-template-columns: 1fr; }
 }
 
+/* Rewards Allergy Banner & Illustrated Packaging Cards */
+.allergy-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  margin-bottom: 1rem;
+  font-weight: 800;
+  border: 2.5px solid var(--red);
+  background: var(--red-bg);
+  color: var(--red);
+}
+.allergy-banner.allergy-safe {
+  border-color: var(--green);
+  background: var(--green-bg);
+  color: var(--green);
+}
+.allergy-pill {
+  display: inline-block;
+  background: var(--red);
+  color: var(--white);
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  margin: 0 0.2rem;
+}
+.reward-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+@media (max-width: 700px) {
+  .reward-cards-grid { grid-template-columns: 1fr; }
+}
+.reward-card {
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.reward-card.has-allergy-risk {
+  border-color: var(--red);
+  background: #FFF5F5;
+}
+.reward-art {
+  height: 122px;
+  background: var(--orange-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem;
+  border-bottom: 1.5px solid var(--line);
+}
+.reward-art svg {
+  width: 100%;
+  height: 100%;
+  max-width: 190px;
+}
+.reward-body {
+  padding: 0.85rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+}
+.reward-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.reward-cost-tag {
+  background: var(--orange);
+  color: var(--white);
+  font-size: 0.82rem;
+  font-weight: 900;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.reward-pack-info {
+  font-size: 0.82rem;
+  color: var(--muted);
+  background: #FAF8F5;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.4rem 0.55rem;
+  line-height: 1.45;
+}
+.reward-allergy-warn {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--red);
+  background: var(--red-bg);
+  border: 1.5px solid var(--red);
+  border-radius: 8px;
+  padding: 0.38rem 0.55rem;
+}
+
 /* Scene Animations */
 .scenery-stage .scroll-far,
 .scenery-stage .scroll-mid,
@@ -1522,10 +1625,13 @@ html[data-a11y="high-contrast"] .care-tag {
         </div>
       </div>
 
+      <!-- Allergy Safety Warning Banner -->
+      <div id="rewardAllergyBanner"></div>
+
       <div class="grid two">
         <div class="card">
-          <h2>獎勵兌換</h2>
-          <div id="rewardItems"></div>
+          <h2>獎勵兌換（含物品外觀與包裝樣式）</h2>
+          <div id="rewardItems" class="reward-cards-grid"></div>
         </div>
         <div class="card">
           <h2>健康幣紀錄</h2>
@@ -1658,6 +1764,11 @@ html[data-a11y="high-contrast"] .care-tag {
       </div>
 
       <div class="field">
+        <label for="newMemberAllergies">過敏物質（以頓號或逗號分隔，無則留空）</label>
+        <input id="newMemberAllergies" type="text" placeholder="例如：花生、堅果、牛奶、海鮮">
+      </div>
+
+      <div class="field">
         <label for="newMemberMusicUrl">音樂連結（選填）</label>
         <input id="newMemberMusicUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
       </div>
@@ -1698,10 +1809,82 @@ const STAMINA_OPTIONS = [
 ];
 
 const members = [
-  { id: 1, name: "王阿姨", age: 78, tag: "NFC-001", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 3 級（輕度失能）", staminaStatus: "體力良好（可持續 15 分鐘以上）", music: "鄧麗君經典歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E9%84%A7%E9%BA%97%E5%90%9B%E7%B6%93%E5%85%B8%E6%AD%8C%E6%9B%B2", goal: 10, coins: 20, status: "green", speed: 12, laps: 120, seconds: 510, coinProgress: 10 },
-  { id: 2, name: "林爺爺", age: 83, tag: "NFC-002", dementiaLevel: "中度失智（CDR 2）", disabilityStatus: "CMS 4 級（中度失能）", staminaStatus: "體力較弱（建議分段 5 分鐘）", music: "台語老歌", musicUrl: "https://www.youtube.com/results?search_query=%E5%8F%B0%E8%AA%9E%E7%B6%93%E5%85%B8%E8%80%81%E6%AD%8C", goal: 8, coins: 35, status: "yellow", speed: 6, laps: 65, seconds: 320, coinProgress: 12 },
-  { id: 3, name: "陳阿姨", age: 75, tag: "NFC-003", dementiaLevel: "極輕度失智（CDR 0.5）", disabilityStatus: "CMS 2 級（輕度失能）", staminaStatus: "體力良好（可持續 15 分鐘以上）", music: "輕快國語歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E6%87%B7%E8%88%8A%E5%9C%8B%E8%AA%9E%E8%80%81%E6%AD%8C", goal: 12, coins: 15, status: "green", speed: 10, laps: 98, seconds: 440, coinProgress: 8 },
-  { id: 4, name: "張爺爺", age: 81, tag: "NFC-004", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 5 級（中重度失能）", staminaStatus: "今日較疲倦（需密切留意）", music: "古典音樂", musicUrl: "https://www.youtube.com/results?search_query=%E8%BC%95%E9%AC%86%E5%8F%A4%E5%85%B8%E9%9F%B3%E6%A8%82", goal: 6, coins: 5, status: "red", speed: 0, laps: 0, seconds: 0, coinProgress: 5 }
+  { id: 1, name: "王阿姨", age: 78, tag: "NFC-001", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 3 級（輕度失能）", staminaStatus: "體力良好（可持續 15 分鐘以上）", allergies: ["花生", "堅果"], music: "鄧麗君經典歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E9%84%A7%E9%BA%97%E5%90%9B%E7%B6%93%E5%85%B8%E6%AD%8C%E6%9B%B2", goal: 10, coins: 20, status: "green", speed: 12, laps: 120, seconds: 510, coinProgress: 10 },
+  { id: 2, name: "林爺爺", age: 83, tag: "NFC-002", dementiaLevel: "中度失智（CDR 2）", disabilityStatus: "CMS 4 級（中度失能）", staminaStatus: "體力較弱（建議分段 5 分鐘）", allergies: ["牛奶／乳製品", "海鮮"], music: "台語老歌", musicUrl: "https://www.youtube.com/results?search_query=%E5%8F%B0%E8%AA%9E%E7%B6%93%E5%85%B8%E8%80%81%E6%AD%8C", goal: 8, coins: 35, status: "yellow", speed: 6, laps: 65, seconds: 320, coinProgress: 12 },
+  { id: 3, name: "陳阿姨", age: 75, tag: "NFC-003", dementiaLevel: "極輕度失智（CDR 0.5）", disabilityStatus: "CMS 2 級（輕度失能）", staminaStatus: "體力良好（可持續 15 分鐘以上）", allergies: [], music: "輕快國語歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E6%87%B7%E8%88%8A%E5%9C%8B%E8%AA%9E%E8%80%81%E6%AD%8C", goal: 12, coins: 15, status: "green", speed: 10, laps: 98, seconds: 440, coinProgress: 8 },
+  { id: 4, name: "張爺爺", age: 81, tag: "NFC-004", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 5 級（中重度失能）", staminaStatus: "今日較疲倦（需密切留意）", allergies: ["芝麻", "小麥麩質"], music: "古典音樂", musicUrl: "https://www.youtube.com/results?search_query=%E8%BC%95%E9%AC%86%E5%8F%A4%E5%85%B8%E9%9F%B3%E6%A8%82", goal: 6, coins: 5, status: "red", speed: 0, laps: 0, seconds: 0, coinProgress: 5 }
+];
+
+const REWARD_CATALOG = [
+  {
+    id: "gift",
+    name: "小禮物",
+    cost: 10,
+    packStyle: "橘白硬質小禮盒＋緞帶提繩，好拿不易滑落",
+    appearance: "精選護唇膏、暖暖包或小方巾等實用溫馨小物",
+    allergens: [],
+    svg: `<svg viewBox="0 0 180 110" xmlns="http://www.w3.org/2000/svg">
+      <rect x="44" y="42" width="92" height="54" rx="8" fill="#FFFFFF" stroke="#EA580C" stroke-width="3"/>
+      <rect x="38" y="30" width="104" height="18" rx="6" fill="#FDBA74" stroke="#EA580C" stroke-width="3"/>
+      <rect x="82" y="30" width="16" height="66" fill="#EA580C"/>
+      <path d="M90 30 C76 12 58 18 72 30 M90 30 C104 12 122 18 108 30" fill="#F97316" stroke="#B83B0A" stroke-width="2.5"/>
+      <circle cx="90" cy="30" r="5" fill="#FFFBEB" stroke="#B83B0A" stroke-width="2"/>
+      <rect x="52" y="56" width="22" height="22" rx="4" fill="#FFF3E6" stroke="#FDBA74" stroke-width="1.5"/>
+      <text x="63" y="72" text-anchor="middle" font-size="12">🎁</text>
+    </svg>`
+  },
+  {
+    id: "snack",
+    name: "喜歡的小點心",
+    cost: 15,
+    packStyle: "單份易撕口立式夾鏈袋（附清楚營養與過敏原標示）",
+    appearance: "低糖養生燕麥餅乾、綜合堅果小包或無糖茶點",
+    allergens: ["花生", "堅果", "牛奶／乳製品", "芝麻", "小麥麩質"],
+    svg: `<svg viewBox="0 0 180 110" xmlns="http://www.w3.org/2000/svg">
+      <path d="M52 16 H128 L136 96 Q90 104 44 96 Z" fill="#FFFBEB" stroke="#D97706" stroke-width="3"/>
+      <line x1="50" y1="28" x2="130" y2="28" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="5 3"/>
+      <rect x="60" y="38" width="60" height="36" rx="8" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+      <circle cx="78" cy="56" r="10" fill="#D97706"/>
+      <circle cx="75" cy="53" r="1.8" fill="#78350F"/><circle cx="81" cy="58" r="1.8" fill="#78350F"/>
+      <circle cx="102" cy="56" r="10" fill="#EA580C"/>
+      <circle cx="99" cy="54" r="1.8" fill="#7C2D12"/><circle cx="105" cy="58" r="1.8" fill="#7C2D12"/>
+      <rect x="64" y="80" width="52" height="10" rx="4" fill="#EA580C"/>
+      <text x="90" y="88" text-anchor="middle" font-size="7" fill="#FFFFFF" font-weight="bold">養生小點心</text>
+    </svg>`
+  },
+  {
+    id: "daily",
+    name: "生活用品",
+    cost: 20,
+    packStyle: "環保牛皮紙提袋＋束口純棉布袋（輕巧好提）",
+    appearance: "純棉洗臉毛巾捲、保濕護手霜與日常清潔用品",
+    allergens: [],
+    svg: `<svg viewBox="0 0 180 110" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 34 H130 L136 96 H44 Z" fill="#F5E3BD" stroke="#9C7A5B" stroke-width="3"/>
+      <path d="M72 34 C72 16 108 16 108 34" fill="none" stroke="#9C7A5B" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="62" y="46" width="24" height="38" rx="6" fill="#FFFFFF" stroke="#EA580C" stroke-width="2.5"/>
+      <rect x="68" y="38" width="12" height="8" rx="2" fill="#EA580C"/>
+      <ellipse cx="108" cy="65" rx="14" ry="20" fill="#FFEDD5" stroke="#EA580C" stroke-width="2.5"/>
+      <ellipse cx="108" cy="53" rx="10" ry="5" fill="#FDBA74"/>
+    </svg>`
+  },
+  {
+    id: "leisure",
+    name: "休閒活動券",
+    cost: 25,
+    packStyle: "大字體防水護貝實體票券＋可掛式頸掛套",
+    appearance: "手作園藝課、懷舊電影院、卡拉OK或戶外散步體驗券",
+    allergens: [],
+    svg: `<svg viewBox="0 0 180 110" xmlns="http://www.w3.org/2000/svg">
+      <path d="M24 30 H156 V46 A9 9 0 0 0 156 64 V80 H24 V64 A9 9 0 0 0 24 46 Z" fill="#FFFFFF" stroke="#EA580C" stroke-width="3"/>
+      <line x1="118" y1="32" x2="118" y2="78" stroke="#FDBA74" stroke-width="2.5" stroke-dasharray="5 4"/>
+      <rect x="34" y="40" width="74" height="30" rx="6" fill="#FFF3E6"/>
+      <text x="71" y="55" text-anchor="middle" font-size="11" fill="#B83B0A" font-weight="bold">休閒活動券</text>
+      <text x="71" y="66" text-anchor="middle" font-size="8" fill="#EA580C">VIP 尊榮體驗</text>
+      <circle cx="137" cy="55" r="11" fill="#FDE047" stroke="#D97706" stroke-width="2"/>
+      <text x="137" y="59" text-anchor="middle" font-size="11">🎟️</text>
+    </svg>`
+  }
 ];
 
 const slowEncouragements = [
@@ -2021,6 +2204,7 @@ function showMember(id) {
     <div class="field"><label for="dementiaEdit">失智等級</label><select id="dementiaEdit">${dementiaSelectHtml}</select></div>
     <div class="field"><label for="disabilityEdit">失能狀態</label><select id="disabilityEdit">${disabilitySelectHtml}</select></div>
     <div class="field"><label for="staminaEdit">體力狀態</label><select id="staminaEdit">${staminaSelectHtml}</select></div>
+    <div class="field"><label for="allergiesEdit">過敏物質（以頓號或逗號分隔，無則留空）</label><input id="allergiesEdit" placeholder="例如：花生、堅果、牛奶" value="${(m.allergies || []).join("、")}"></div>
     <div class="field"><label for="musicEdit">喜歡的音樂</label><input id="musicEdit" value="${m.music}"></div>
     <div class="field">
       <label for="musicUrlEdit">音樂連結（YouTube / 線上音樂網址）</label>
@@ -2035,11 +2219,19 @@ function showMember(id) {
     </div>`;
 }
 
+function parseAllergies(raw) {
+  return String(raw || "")
+    .split(/[、,，\s]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 function saveMember(id) {
   const m = members.find((x) => x.id === id);
   m.dementiaLevel = $("dementiaEdit").value;
   m.disabilityStatus = $("disabilityEdit").value;
   m.staminaStatus = $("staminaEdit").value;
+  m.allergies = parseAllergies($("allergiesEdit").value);
   m.music = $("musicEdit").value.trim();
   m.musicUrl = $("musicUrlEdit").value.trim();
   m.goal = Math.max(1, Number($("goalEdit").value) || 1);
@@ -2064,6 +2256,7 @@ function addMember() {
   $("newMemberAge").value = "78";
   $("newMemberMusic").value = "台灣懷舊老歌";
   $("newMemberMusicUrl").value = "";
+  $("newMemberAllergies").value = "";
   $("newMemberGoal").value = "10";
 
   $("newMemberDementia").innerHTML = DEMENTIA_OPTIONS.map((o) => `<option value="${o}">${o}</option>`).join("");
@@ -2091,6 +2284,7 @@ function submitAddMember(e) {
     dementiaLevel: $("newMemberDementia").value,
     disabilityStatus: $("newMemberDisability").value,
     staminaStatus: $("newMemberStamina").value,
+    allergies: parseAllergies($("newMemberAllergies").value),
     music: $("newMemberMusic").value.trim() || "台灣懷舊老歌",
     musicUrl: $("newMemberMusicUrl").value.trim(),
     goal: Math.max(1, Number($("newMemberGoal").value) || 10),
@@ -2308,38 +2502,93 @@ function changeRewardMember() {
 function renderRewards() {
   setupSelects();
   const m = members.find((x) => x.id === selected);
+  const allergies = m.allergies || [];
   $("rewardName").textContent = m.name;
   $("rewardBalance").textContent = m.coins;
   $("redeemed").textContent = redeemed;
-  $("rewardItems").innerHTML = [
-    ["🎁 小禮物", 10],
-    ["🍵 喜歡的小點心", 15],
-    ["🧴 生活用品", 20],
-    ["🎟️ 休閒活動券", 25]
-  ]
-    .map(
-      ([n, c]) => `
-      <div class="profile" style="justify-content:space-between;padding:0.75rem 0;border-bottom:1.5px solid var(--line)">
-        <div><b>${n}</b><div class="sub">${c} 枚健康幣</div></div>
-        <button class="primary" onclick="redeem(${c},'${n}')">兌換</button>
-      </div>`
-    )
-    .join("");
+
+  // Allergy safety banner
+  const banner = $("rewardAllergyBanner");
+  if (allergies.length > 0) {
+    banner.innerHTML = `
+      <div class="allergy-banner" role="alert">
+        <span style="font-size:1.5rem">⚠️</span>
+        <div>
+          過敏防誤食提醒：<b>${m.name}</b> 對
+          ${allergies.map((a) => `<span class="allergy-pill">${a}</span>`).join("")}
+          過敏，兌換食品點心前請務必核對包裝成分標示，避免誤食！
+        </div>
+      </div>`;
+  } else {
+    banner.innerHTML = `
+      <div class="allergy-banner allergy-safe" role="status">
+        <span style="font-size:1.3rem">✓</span>
+        <div><b>${m.name}</b> 目前無已知食物或物質過敏紀錄（仍請工作人員依現場飲食醫囑確認）。</div>
+      </div>`;
+  }
+
+  // Visual reward cards with item appearance & packaging style
+  $("rewardItems").innerHTML = REWARD_CATALOG.map((item) => {
+    const matchedAllergens = allergies.filter((a) =>
+      item.allergens.some((ia) => ia.includes(a) || a.includes(ia))
+    );
+    const hasRisk = matchedAllergens.length > 0;
+    return `
+      <div class="reward-card ${hasRisk ? "has-allergy-risk" : ""}">
+        <div class="reward-art" aria-label="${item.name}外觀與包裝示意圖">${item.svg}</div>
+        <div class="reward-body">
+          <div class="reward-head">
+            <b style="font-size:1.05rem">${item.name}</b>
+            <span class="reward-cost-tag">${item.cost} 枚 🪙</span>
+          </div>
+          <div class="reward-pack-info">
+            <div><b>物品樣子：</b>${item.appearance}</div>
+            <div><b>包裝樣式：</b>${item.packStyle}</div>
+          </div>
+          ${
+            hasRisk
+              ? `<div class="reward-allergy-warn">🚨 過敏警示：此品項可能含「${matchedAllergens.join("、")}」，請勿直接提供或改選無過敏原替代品！</div>`
+              : ""
+          }
+          <button class="${hasRisk ? "danger" : "primary"}" style="width:100%;margin-top:auto" onclick="redeem('${item.id}')">
+            ${hasRisk ? `⚠️ 含過敏原風險（需確認後兌換）` : `兌換「${item.name}」（扣 ${item.cost} 枚）`}
+          </button>
+        </div>
+      </div>`;
+  }).join("");
+
   $("coinHistory").innerHTML = history.length
     ? history.map((h) => `<div style="padding:0.65rem 0;border-bottom:1.5px solid var(--line)">${h}</div>`).join("")
     : '<p class="muted">尚無操作紀錄。</p>';
 }
 
-function redeem(cost, name) {
+function redeem(itemId) {
   const m = members.find((x) => x.id === selected);
-  if (m.coins < cost) {
+  const item = REWARD_CATALOG.find((r) => r.id === itemId);
+  if (!m || !item) return;
+
+  if (m.coins < item.cost) {
     alert("健康幣不足，繼續慢慢累積也很棒！");
     return;
   }
-  if (!confirm(`確定使用 ${cost} 枚健康幣兌換「${name}」？請先確認符合長輩飲食及照護需求。`)) return;
-  m.coins -= cost;
+
+  const allergies = m.allergies || [];
+  const matched = allergies.filter((a) =>
+    item.allergens.some((ia) => ia.includes(a) || a.includes(ia))
+  );
+
+  if (matched.length > 0) {
+    const safeOk = confirm(
+      `⚠️ 過敏防誤食雙重確認！\n\n「${m.name}」對【${matched.join("、")}】過敏！\n您確定已改選無「${matched.join("、")}」成分的安全包裝點心，才要兌換嗎？`
+    );
+    if (!safeOk) return;
+  } else {
+    if (!confirm(`確定使用 ${item.cost} 枚健康幣兌換「${item.name}」？\n（包裝樣式：${item.packStyle}）`)) return;
+  }
+
+  m.coins -= item.cost;
   redeemed++;
-  history.unshift(`${m.name} 兌換 ${name}，使用 ${cost} 枚健康幣`);
+  history.unshift(`${m.name} 兌換 ${item.name}（${item.packStyle}），使用 ${item.cost} 枚健康幣`);
   renderRewards();
   renderDashboard();
 }
