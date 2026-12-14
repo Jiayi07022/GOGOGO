@@ -494,13 +494,39 @@ html[data-a11y="monochrome"] .notice {
   background: var(--orange);
   color: var(--white);
   text-decoration: none;
-  padding: 0.18rem 0.55rem;
+  border: none;
+  padding: 0.22rem 0.65rem;
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 900;
+  cursor: pointer;
 }
 .music-link-btn:hover {
   background: var(--orange-dark);
+}
+.music-link-btn.is-playing {
+  background: var(--green);
+}
+.inline-player-bar {
+  margin-top: 0.45rem;
+  background: var(--orange-soft);
+  border: 2px solid var(--orange-border);
+  border-radius: 12px;
+  padding: 0.4rem 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.inline-player-bar[hidden] {
+  display: none;
+}
+.inline-yt-frame {
+  width: 220px;
+  height: 54px;
+  border: 0;
+  border-radius: 8px;
 }
 .kbd-tag {
   display: inline-block;
@@ -1548,6 +1574,12 @@ html[data-a11y="high-contrast"] .care-tag {
             <span class="music-chip" id="bikeMusicChip">🎵 鄧麗君經典歌曲</span>
           </div>
 
+          <!-- In-Page Auto-Play Music Bar (No Page Switching!) -->
+          <div class="inline-player-bar" id="inlinePlayerBar" hidden>
+            <span id="inlinePlayerStatus" style="font-weight:800;font-size:0.86rem;color:var(--orange-dark)">🎵 正在頁內播放喜愛音樂...</span>
+            <div id="inlinePlayerEmbed"></div>
+          </div>
+
           <!-- Animated Scenic Cyclist View -->
           <div class="scenery-stage moving" id="sceneryStage" aria-label="人物踩腳踏車沿路風景動畫">
             <svg class="scenery-svg" viewBox="0 0 840 245" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
@@ -2369,6 +2401,10 @@ let currentMood = "morning";
 let voiceEnabled = true;
 let soundEnabled = true;
 let audioCtx = null;
+let musicPlaying = false;
+let musicAutoMuted = false;
+let musicLoopTimer = null;
+let musicStepIndex = 0;
 let lastSpokenAt = 0;
 let familyCardPlainText = "";
 let history = [];
@@ -2645,8 +2681,123 @@ function showSlowEncouragement(msg) {
   }, 4200);
 }
 
+/* In-Page Music Player (YouTube Embed / Audio URL / Gentle Built-in Nostalgic Melody) */
+const BUILTIN_MELODIES = [
+  // Warm pentatonic nostalgic melodies (Hz)
+  [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 440.0, 523.25, 659.25, 587.33, 523.25],
+  [392.0, 440.0, 523.25, 587.33, 659.25, 587.33, 523.25, 440.0, 392.0, 523.25, 440.0, 392.0],
+  [659.25, 587.33, 523.25, 587.33, 659.25, 659.25, 659.25, 587.33, 587.33, 659.25, 783.99, 783.99],
+  [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 523.25, 440.0, 493.88, 523.25, 587.33, 523.25]
+];
+
+function extractYouTubeId(url) {
+  if (!url) return null;
+  const m = String(url).match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function isDirectAudioUrl(url) {
+  return /\.(mp3|wav|ogg|m4a)(\?.*)?$/i.test(String(url || ""));
+}
+
+function playMelodyNote(freq) {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.08, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.58);
+  } catch (err) {
+    // Ignore audio errors
+  }
+}
+
+function updateMusicChipUI() {
+  const m = members.find((x) => x.id === selected);
+  if (!m) return;
+  const chip = $("bikeMusicChip");
+  chip.innerHTML = `
+    <span>🎵 ${m.music}</span>
+    <button type="button" class="music-link-btn ${musicPlaying ? "is-playing" : ""}" onclick="toggleInPageMusic()">
+      ${musicPlaying ? "⏸ 暫停音樂" : "▶ 頁內播放"}
+    </button>`;
+}
+
+function startInPageMusic(force) {
+  if (musicAutoMuted && !force) return;
+  const m = members.find((x) => x.id === selected);
+  if (!m) return;
+
+  stopInPageMusic(false);
+  musicPlaying = true;
+  musicAutoMuted = false;
+
+  const bar = $("inlinePlayerBar");
+  const statusEl = $("inlinePlayerStatus");
+  const embedEl = $("inlinePlayerEmbed");
+  const ytId = extractYouTubeId(m.musicUrl);
+
+  if (ytId) {
+    bar.hidden = false;
+    statusEl.textContent = `🎵 正在頁內播放 YouTube：${m.music}`;
+    embedEl.innerHTML = `<iframe class="inline-yt-frame" src="https://www.youtube.com/embed/${ytId}?autoplay=1&loop=1&playlist=${ytId}" allow="autoplay; encrypted-media" allowfullscreen title="${m.music}"></iframe>`;
+  } else if (isDirectAudioUrl(m.musicUrl)) {
+    bar.hidden = false;
+    statusEl.textContent = `🎵 正在頁內播放：${m.music}`;
+    embedEl.innerHTML = `<audio controls autoplay loop style="height:36px" src="${m.musicUrl}"></audio>`;
+  } else {
+    bar.hidden = false;
+    statusEl.textContent = `🎵 正在頁內播放柔和懷舊旋律：${m.music}（貼上 YouTube 影片網址可直接頁內播原曲）`;
+    embedEl.innerHTML = "";
+    const melody = BUILTIN_MELODIES[(m.id - 1) % BUILTIN_MELODIES.length];
+    musicStepIndex = 0;
+    playMelodyNote(melody[0]);
+    musicLoopTimer = setInterval(() => {
+      if (!musicPlaying) return;
+      musicStepIndex = (musicStepIndex + 1) % melody.length;
+      playMelodyNote(melody[musicStepIndex]);
+    }, 620);
+  }
+  updateMusicChipUI();
+}
+
+function stopInPageMusic(userRequested) {
+  musicPlaying = false;
+  if (userRequested) musicAutoMuted = true;
+  if (musicLoopTimer) {
+    clearInterval(musicLoopTimer);
+    musicLoopTimer = null;
+  }
+  const bar = $("inlinePlayerBar");
+  const embedEl = $("inlinePlayerEmbed");
+  if (embedEl) embedEl.innerHTML = "";
+  if (bar) bar.hidden = true;
+  updateMusicChipUI();
+}
+
+function toggleInPageMusic() {
+  if (musicPlaying) {
+    stopInPageMusic(true);
+  } else {
+    startInPageMusic(true);
+  }
+}
+
 /* Navigation */
 function switchPage(id) {
+  if (id !== "bike" && musicPlaying) stopInPageMusic(false);
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === id));
   document.querySelectorAll("[data-page]").forEach((b) => b.classList.toggle("active", b.dataset.page === id));
   if (id === "dashboard") renderDashboard();
@@ -3018,10 +3169,10 @@ function selectBikeMember() {
   if (!m) return;
 
   $("bikeGreeting").textContent = `${m.name}，今天一起來運動！`;
-  const chip = $("bikeMusicChip");
-  chip.innerHTML = m.musicUrl
-    ? `<span>🎵 ${m.music}</span><a href="${m.musicUrl}" target="_blank" rel="noopener noreferrer" class="music-link-btn">▶ 播放 ↗</a>`
-    : `<span>🎵 ${m.music}</span>`;
+  updateMusicChipUI();
+  if (musicPlaying) {
+    startInPageMusic(true);
+  }
   $("speed").textContent = m.speed;
   $("laps").textContent = m.laps;
   $("duration").textContent = formatDuration(m.seconds);
@@ -3076,6 +3227,7 @@ function startRide() {
 
   updateCoinProgressUI(m, 0);
   updateSceneMotion();
+  startInPageMusic(false);
   renderDashboard();
 }
 
@@ -3125,6 +3277,9 @@ function simulateRide() {
   }
   $("slowBubble").classList.remove("show");
 
+  if (!musicPlaying && !musicAutoMuted) {
+    startInPageMusic(false);
+  }
   updateCoinProgressUI(m, earnedCoins);
   updateSceneMotion();
   renderDashboard();
@@ -3153,6 +3308,7 @@ function pauseRide() {
   enc.classList.remove("is-red");
   enc.classList.add("is-slow");
   enc.textContent = "💛 休息一下也很好，喝口溫水照顧好自己！";
+  stopInPageMusic(false);
   updateSceneMotion();
   renderDashboard();
 }
@@ -3170,6 +3326,7 @@ function reportDiscomfort() {
   enc.classList.remove("is-slow");
   enc.classList.add("is-red");
   enc.textContent = "🚨 已通知工作人員，請先停止運動並等待協助。";
+  stopInPageMusic(false);
   updateSceneMotion();
   renderDashboard();
   alert(`已模擬送出不適提醒：${m.name}（${m.tag}）。請工作人員立即到場確認。`);
