@@ -1908,15 +1908,15 @@ body.bike-fullscreen .slow-toast-bubble {
         </div>
       </div>
 
-      <!-- Dashboard 7-Day Personal Exercise Trend Panel -->
+      <!-- Dashboard 7-Day Exercise Trend Panel (Overall + Individual) -->
       <div class="card" style="margin-top:1rem">
         <div class="heading" style="margin-bottom:0.4rem">
           <div>
-            <h2 style="margin:0">📈 長輩個人運動趨勢（近 7 天・只跟自己比）</h2>
-            <div class="sub">快速檢視個別長輩近一週運動分鐘數與個人目標達成情形</div>
+            <h2 style="margin:0">📈 長輩運動趨勢（近 7 天・總體與個別檢視）</h2>
+            <div class="sub">檢視中心全體總運動量，或切換個別長輩「只跟自己比」的進步曲線</div>
           </div>
           <div style="display:flex;align-items:center;gap:0.5rem">
-            <label for="dashTrendMember" style="font-size:0.86rem;font-weight:800">檢視長輩：</label>
+            <label for="dashTrendMember" style="font-size:0.86rem;font-weight:800">檢視對象：</label>
             <select id="dashTrendMember" onchange="renderDashboardTrend()" style="border:2px solid var(--orange-border);border-radius:10px;padding:0.4rem 0.65rem;background:var(--white);color:var(--ink);font-weight:800"></select>
           </div>
         </div>
@@ -3747,10 +3747,57 @@ function renderDashboard() {
   if (typeof refreshAngelTips === "function") refreshAngelTips();
 }
 
+function renderOverallTrendHtml() {
+  const labels = ["6天前", "5天前", "4天前", "3天前", "前天", "昨天", "今日"];
+  const totals = [0, 0, 0, 0, 0, 0, 0];
+  let totalGoal = 0;
+
+  members.forEach((m) => {
+    const past = Array.isArray(m.weeklyMinutes) && m.weeklyMinutes.length === 6 ? m.weeklyMinutes : [0, 0, 0, 0, 0, 0];
+    for (let i = 0; i < 6; i++) totals[i] += Number(past[i]) || 0;
+    totals[6] += Math.round((m.seconds || 0) / 60);
+    totalGoal += Number(m.goal) || 0;
+  });
+
+  const maxVal = Math.max(totalGoal + 5, ...totals, 20);
+  const goalPct = Math.min(95, Math.round((totalGoal / maxVal) * 100));
+  const avgMin = (totals.reduce((a, b) => a + b, 0) / 7).toFixed(1);
+
+  return `
+    <div class="trend-box" style="margin-top:0.5rem;padding-top:0.65rem">
+      <div class="trend-header">
+        <b>🌟 全體長輩總體運動趨勢（共 ${members.length} 位・近 7 日總分鐘數）</b>
+        <span class="sub">日均總量 ${avgMin} 分鐘 ・全體目標合計 ${totalGoal} 分鐘</span>
+      </div>
+      <div class="trend-chart" aria-label="全體長輩近七天總體運動分鐘數趨勢圖">
+        <div class="trend-goal-line" style="bottom: calc(${goalPct}% * 0.72 + 24px)">
+          <span class="trend-goal-label">全體目標 ${totalGoal}分</span>
+        </div>
+        ${totals
+          .map((val, idx) => {
+            const hPct = Math.max(8, Math.round((val / maxVal) * 76));
+            const isToday = idx === 6;
+            const reached = val >= totalGoal;
+            return `
+              <div class="trend-col">
+                <span class="trend-val">${val}</span>
+                <div class="trend-bar ${isToday ? "is-today" : reached ? "reached" : ""}" style="height:${hPct}px" title="${labels[idx]}全體合計：${val} 分鐘"></div>
+                <span class="trend-day">${labels[idx]}</span>
+              </div>`;
+          })
+          .join("")}
+      </div>
+    </div>`;
+}
+
 function renderDashboardTrend() {
   const sel = $("dashTrendMember");
   const box = $("dashboardTrendBox");
   if (!sel || !box) return;
+  if (!sel.value || sel.value === "all") {
+    box.innerHTML = renderOverallTrendHtml();
+    return;
+  }
   const targetId = Number(sel.value) || selected;
   const m = members.find((x) => x.id === targetId) || members[0];
   if (!m) return;
@@ -4111,12 +4158,20 @@ function submitAddMember(e) {
 }
 
 function setupSelects() {
-  ["bikeMember", "assessMember", "rewardMemberSelect", "vitalMember", "dashTrendMember"].forEach((id) => {
+  ["bikeMember", "assessMember", "rewardMemberSelect", "vitalMember"].forEach((id) => {
     const el = $(id);
     if (!el) return;
     el.innerHTML = members.map((m) => `<option value="${m.id}">${m.name}（${m.tag}）</option>`).join("");
     el.value = selected;
   });
+  const dashSel = $("dashTrendMember");
+  if (dashSel) {
+    const prevVal = dashSel.value || "all";
+    dashSel.innerHTML =
+      `<option value="all">🌟 全體長輩（總體趨勢）</option>` +
+      members.map((m) => `<option value="${m.id}">${m.name}（${m.tag}）</option>`).join("");
+    dashSel.value = prevVal;
+  }
 }
 
 /* Bike Interactions */
