@@ -2816,6 +2816,23 @@ body.bike-fullscreen .slow-toast-bubble {
   </div>
 </div>
 
+<!-- Swallowing Safety Reminder Modal (Triggered after Redeeming Snacks) -->
+<div class="modal-overlay" id="swallowRemindModal" hidden onclick="if(event.target===this)closeSwallowModal()">
+  <div class="modal-box" style="text-align:center" role="dialog" aria-modal="true" aria-labelledby="swallowModalTitle">
+    <div class="finish-hero-emoji" aria-hidden="true">🍵💧</div>
+    <h2 id="swallowModalTitle" style="font-size:1.38rem;margin:0 0 0.45rem;color:var(--orange-dark)">兌換成功！享用點心請小心吞嚥喔！</h2>
+    <p id="swallowModalSub" style="font-size:0.98rem;font-weight:800;color:var(--ink);margin:0.25rem 0 0.75rem"></p>
+    <div class="notice" style="text-align:left;line-height:1.75;margin:0.6rem 0">
+      <div>🪑 <b>保持端坐：</b>請坐穩坐正享用，不要邊走動或邊說話邊吃。</div>
+      <div>😋 <b>細嚼慢嚥：</b>一小口一小口慢慢咬碎再吞下，避免嗆咳或噎到。</div>
+      <div>💧 <b>搭配溫水：</b>記得配一小口溫開水或熱茶潤潤喉喔！</div>
+    </div>
+    <div class="actions" style="justify-content:center;margin-top:0.9rem">
+      <button class="primary" onclick="closeSwallowModal()">👍 我知道了，慢慢享用</button>
+    </div>
+  </div>
+</div>
+
 <!-- Global Party Popper & Ribbons Overlay -->
 <div class="global-confetti-overlay" id="globalConfetti" aria-hidden="true"></div>
 
@@ -4561,6 +4578,16 @@ function redeem(itemId) {
   persistAppState();
   renderRewards();
   renderDashboard();
+
+  if (item.id === "snack") {
+    $("swallowModalSub").textContent = `${m.name}已成功兌換「${item.name}」，請工作人員協助留意進食安全喔！`;
+    $("swallowRemindModal").hidden = false;
+    spawnAngelHeart();
+  }
+}
+
+function closeSwallowModal() {
+  $("swallowRemindModal").hidden = true;
 }
 
 function angelAlertMessage(htmlMsg, isError) {
