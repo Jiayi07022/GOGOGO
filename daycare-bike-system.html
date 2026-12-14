@@ -989,14 +989,7 @@ html[data-a11y="high-contrast"] .care-tag {
   padding: 0.38rem 0.55rem;
 }
 
-/* Scene Animations */
-.scenery-stage .scroll-far,
-.scenery-stage .scroll-mid,
-.scenery-stage .scroll-near,
-.scenery-stage .scroll-trees-front,
-.scenery-stage .road-dashes,
-.scenery-stage .wheel-spin,
-.scenery-stage .pedal-crank,
+/* Scene Animations (Horizontal scroll, road & wheels are driven smoothly at 60fps in JS to avoid CSS duration-change jumps) */
 .scenery-stage .rider-bob,
 .scenery-stage .bird-fly,
 .scenery-stage .bird-fly-2,
@@ -1004,40 +997,18 @@ html[data-a11y="high-contrast"] .care-tag {
 .scenery-stage .wave-roll-2 {
   animation-play-state: paused;
 }
-
-.scenery-stage.moving .scroll-far {
-  animation: scrollLeft calc(var(--ride-speed) * 9.5) linear infinite;
-}
-.scenery-stage.moving .scroll-mid {
-  animation: scrollLeft calc(var(--ride-speed) * 4.8) linear infinite;
-}
-.scenery-stage.moving .scroll-near {
-  animation: scrollLeft calc(var(--ride-speed) * 2.5) linear infinite;
-}
-.scenery-stage.moving .scroll-trees-front {
-  animation: scrollLeft calc(var(--ride-speed) * 1.65) linear infinite;
-}
-.scenery-stage.moving .road-dashes {
-  animation: dashMove calc(var(--ride-speed) * 0.45) linear infinite;
-}
-.scenery-stage.moving .wheel-spin {
+.scenery-stage .wheel-spin {
   transform-box: fill-box;
   transform-origin: center;
-  animation: spinWheel var(--wheel-speed) linear infinite;
-}
-.scenery-stage.moving .pedal-crank {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spinWheel var(--wheel-speed) linear infinite;
 }
 .scenery-stage.moving .rider-bob {
-  animation: riderBob calc(var(--wheel-speed) * 0.5) ease-in-out infinite alternate;
+  animation: riderBob 0.55s ease-in-out infinite alternate;
 }
 .scenery-stage.moving .bird-fly {
-  animation: birdFlyAcross 9.5s linear infinite;
+  animation: birdFlyAcross 11s linear infinite;
 }
 .scenery-stage.moving .bird-fly-2 {
-  animation: birdFlyAcross 12.5s linear 3.2s infinite;
+  animation: birdFlyAcross 14.5s linear 3.5s infinite;
 }
 .scenery-stage.moving .wave-roll {
   animation: waveRoll 3.4s ease-in-out infinite alternate;
@@ -2793,13 +2764,7 @@ function updateSceneMotion() {
   }
 
   stage.classList.add("moving");
-  // Faster speed = shorter animation duration
   const clamped = Math.max(2, Math.min(20, m.speed));
-  const rideDuration = (5.2 - (clamped / 20) * 3.6).toFixed(2);
-  const wheelDuration = (2.2 - (clamped / 20) * 1.65).toFixed(2);
-  stage.style.setProperty("--ride-speed", `${rideDuration}s`);
-  stage.style.setProperty("--wheel-speed", `${wheelDuration}s`);
-
   const paceLabel = clamped <= 6 ? "慢慢前進中" : "穩定前進中";
   badge.textContent = `${routeName}・${paceLabel}`;
 }
@@ -3712,9 +3677,23 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-/* Exact 2-Bone Inverse Kinematics so Feet Stay Glued to Pedals */
+/* Exact 2-Bone Inverse Kinematics + Smooth 60fps Scenery Parallax (Zero Stutter!) */
 let pedalAngle = 0.4;
+let wheelAngle = 0;
+let visualSpeed = 0;
+let scrollFarX = 0;
+let scrollMidX = 0;
+let scrollNearX = 0;
+let scrollFrontX = 0;
+let roadDashX = 0;
 let lastAnimTs = 0;
+
+const cachedFarLayers = Array.from(document.querySelectorAll("#sceneryStage .scroll-far"));
+const cachedMidLayers = Array.from(document.querySelectorAll("#sceneryStage .scroll-mid"));
+const cachedNearLayers = Array.from(document.querySelectorAll("#sceneryStage .scroll-near"));
+const cachedFrontLayers = Array.from(document.querySelectorAll("#sceneryStage .scroll-trees-front"));
+const cachedRoadDash = document.querySelector("#sceneryStage .road-dashes");
+const cachedWheels = Array.from(document.querySelectorAll("#sceneryStage .wheel-spin"));
 
 function solveLegIK(hx, hy, fx, fy, L1, L2) {
   const dx = fx - hx;
@@ -3723,7 +3702,6 @@ function solveLegIK(hx, hy, fx, fy, L1, L2) {
   const baseAngle = Math.atan2(dy, dx);
   const cosA = Math.max(-1, Math.min(1, (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist)));
   const a = Math.acos(cosA);
-  // Bend knee forward (+x direction, i.e., smaller angle in SVG screen coords)
   const kneeAngle = baseAngle - a;
   return {
     kx: hx + L1 * Math.cos(kneeAngle),
@@ -3768,9 +3746,34 @@ function pedalAnimLoop(ts) {
   const bikeActive = $("bike").classList.contains("active");
   if (bikeActive) {
     const m = members.find((x) => x.id === selected);
-    if (m && m.status === "green" && m.speed > 0) {
-      const radPerSec = 2.2 + (m.speed / 20) * 6.2;
+    const targetSpeed = m && m.status === "green" && m.speed > 0 ? m.speed : 0;
+    // Smoothly ease speed so acceleration/slowdown NEVER stutters or jumps!
+    visualSpeed += (targetSpeed - visualSpeed) * Math.min(1, dt * 3.8);
+    if (visualSpeed < 0.05 && targetSpeed === 0) visualSpeed = 0;
+
+    if (visualSpeed > 0) {
+      const pxPerSec = 36 + visualSpeed * 12;
+      scrollFarX = (scrollFarX + pxPerSec * 0.14 * dt) % 1680;
+      scrollMidX = (scrollMidX + pxPerSec * 0.34 * dt) % 1680;
+      scrollNearX = (scrollNearX + pxPerSec * 0.72 * dt) % 1680;
+      scrollFrontX = (scrollFrontX + pxPerSec * 1.12 * dt) % 1680;
+      roadDashX = (roadDashX + pxPerSec * 1.45 * dt) % 64;
+
+      const farT = `translate3d(${(-scrollFarX).toFixed(2)}px, 0, 0)`;
+      const midT = `translate3d(${(-scrollMidX).toFixed(2)}px, 0, 0)`;
+      const nearT = `translate3d(${(-scrollNearX).toFixed(2)}px, 0, 0)`;
+      const frontT = `translate3d(${(-scrollFrontX).toFixed(2)}px, 0, 0)`;
+
+      cachedFarLayers.forEach((el) => { el.style.transform = farT; });
+      cachedMidLayers.forEach((el) => { el.style.transform = midT; });
+      cachedNearLayers.forEach((el) => { el.style.transform = nearT; });
+      cachedFrontLayers.forEach((el) => { el.style.transform = frontT; });
+      if (cachedRoadDash) cachedRoadDash.style.strokeDashoffset = roadDashX.toFixed(2);
+
+      const radPerSec = 1.6 + (visualSpeed / 20) * 5.8;
       pedalAngle = (pedalAngle + radPerSec * dt) % (Math.PI * 2);
+      wheelAngle = (wheelAngle + (radPerSec * 180 / Math.PI) * dt) % 360;
+      cachedWheels.forEach((el) => { el.style.transform = `rotate(${wheelAngle.toFixed(1)}deg)`; });
       updatePedalingPose(pedalAngle);
     }
   }
