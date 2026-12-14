@@ -2672,7 +2672,6 @@ function simulateRide() {
   }
   m.status = "green";
   m.laps += 10;
-  m.seconds += 30;
   m.speed = Math.min(20, Math.max(8, m.speed + 2));
 
   // Coin progress calculation (every 15 laps earns 1 health coin with叮咚 animation)
@@ -2760,6 +2759,17 @@ function reportDiscomfort() {
   alert(`已模擬送出不適提醒：${m.name}（${m.tag}）。請工作人員立即到場確認。`);
 }
 
+/* Smooth 1-Second Exercise Timer on Bike Page */
+setInterval(() => {
+  const bikeActive = $("bike").classList.contains("active");
+  if (!bikeActive) return;
+  const m = members.find((x) => x.id === selected);
+  if (!m || m.status !== "green" || m.speed <= 0) return;
+
+  m.seconds += 1;
+  $("duration").textContent = formatDuration(m.seconds);
+}, 1000);
+
 /* Automatic Gentle Slowdown Check on Bike Page */
 setInterval(() => {
   const bikeActive = $("bike").classList.contains("active");
@@ -2769,9 +2779,7 @@ setInterval(() => {
 
   const prevSpeed = m.speed;
   m.speed = Math.max(3, m.speed - 1);
-  m.seconds += 4;
   $("speed").textContent = m.speed;
-  $("duration").textContent = formatDuration(m.seconds);
   updateSceneMotion();
 
   if (m.speed <= 6 && prevSpeed > 6) {
