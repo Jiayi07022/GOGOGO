@@ -1455,7 +1455,7 @@ body.bike-fullscreen .angel-assistant {
   pointer-events: auto;
   max-width: 280px;
   background: var(--white);
-  border: 2.5px solid #8E80B8;
+  border: 2.5px solid #EC8A9A;
   border-radius: 16px 16px 4px 16px;
   padding: 0.65rem 0.85rem;
   box-shadow: 0 8px 22px rgba(59, 51, 46, 0.14);
@@ -1475,7 +1475,7 @@ body.bike-fullscreen .angel-assistant {
   margin-bottom: 0.25rem;
   font-size: 0.78rem;
   font-weight: 900;
-  color: #6B5B9A;
+  color: #C84B63;
 }
 .angel-bubble-actions {
   display: flex;
@@ -1488,27 +1488,39 @@ body.bike-fullscreen .angel-assistant {
   padding: 0.2rem 0.55rem;
   font-size: 0.76rem;
   border-radius: 999px;
-  background: #F3F0FA;
-  color: #5B4B8A;
-  border: 1.5px solid #C5B9E2;
+  background: #FFF1F3;
+  color: #B84258;
+  border: 1.5px solid #F7C2CC;
 }
 .angel-mini-btn:hover {
-  background: #E4DDF5;
+  background: #FFE2E7;
 }
 .angel-avatar-btn {
   pointer-events: auto;
   background: transparent;
   border: none;
   padding: 0;
-  width: 92px;
-  height: 108px;
+  width: 74px;
+  height: 148px;
   cursor: pointer;
   position: relative;
-  filter: drop-shadow(0 8px 12px rgba(74, 63, 107, 0.22));
+  transform-origin: bottom center;
+  filter: drop-shadow(0 8px 12px rgba(196, 75, 99, 0.2));
   animation: angelFloat 3.1s ease-in-out infinite;
 }
+.angel-avatar-btn.is-happy-jumping {
+  animation: pikminHappyJump 1.65s ease-in-out infinite;
+}
 .angel-avatar-btn:hover {
-  filter: drop-shadow(0 10px 16px rgba(74, 63, 107, 0.34));
+  filter: drop-shadow(0 10px 16px rgba(196, 75, 99, 0.34));
+}
+@keyframes pikminHappyJump {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  12% { transform: translateY(4px) scale(1.08, 0.9); }
+  32% { transform: translateY(-28px) scale(0.95, 1.07); }
+  48% { transform: translateY(2px) scale(1.06, 0.93); }
+  62% { transform: translateY(-16px) scale(0.97, 1.04); }
+  76% { transform: translateY(0) scale(1.03, 0.97); }
 }
 .angel-alert-dot {
   position: absolute;
@@ -1573,7 +1585,7 @@ body.bike-fullscreen .angel-assistant {
 }
 @media (max-width: 960px) {
   .angel-assistant { bottom: 68px; right: 10px; }
-  .angel-avatar-btn { width: 76px; height: 90px; }
+  .angel-avatar-btn { width: 60px; height: 120px; }
 }
 
 /* Global Party Popper & Falling Ribbons Overlay */
@@ -2836,11 +2848,11 @@ body.bike-fullscreen .slow-toast-bubble {
 <!-- Global Party Popper & Ribbons Overlay -->
 <div class="global-confetti-overlay" id="globalConfetti" aria-hidden="true"></div>
 
-<!-- Floating Guardian Angel Care Assistant -->
+<!-- Floating Pikmin Care Assistant -->
 <div class="angel-assistant" id="angelAssistant" aria-live="polite">
   <div class="angel-bubble" id="angelBubble">
     <div class="angel-bubble-head">
-      <span>👼 照護小天使提醒</span>
+      <span>🌸 照護小皮克敏提醒</span>
       <button type="button" class="angel-mini-btn" style="padding:0.08rem 0.42rem" onclick="toggleAngelBubble()" aria-label="收合提醒">✕</button>
     </div>
     <div id="angelTipBody">正在為您留意各位長輩的狀態～</div>
@@ -2850,9 +2862,9 @@ body.bike-fullscreen .slow-toast-bubble {
     </div>
   </div>
 
-  <button type="button" class="angel-avatar-btn" onclick="toggleAngelBubble()" title="點擊展開或收合照護小天使提醒" aria-label="照護小天使">
+  <button type="button" class="angel-avatar-btn" id="angelAvatarBtn" onclick="toggleAngelBubble()" title="點擊展開或收合照護小皮克敏提醒" aria-label="照護小皮克敏">
     <span class="angel-alert-dot" id="angelAlertCount">2</span>
-    <img src="angel-assistant.png" alt="照護小天使" style="width:100%;height:100%;object-fit:contain;display:block;pointer-events:none" />
+    <img src="pikmin-assistant.png" alt="照護小皮克敏" style="width:100%;height:100%;object-fit:contain;display:block;pointer-events:none" />
   </button>
 </div>
 
@@ -4911,6 +4923,17 @@ function buildAngelTips() {
   return tips;
 }
 
+function updateAssistantJumpState() {
+  const btn = $("angelAvatarBtn");
+  const b = $("angelBubble");
+  if (!btn) return;
+  const urgentCount =
+    members.filter((m) => m.status !== "green").length +
+    vitalRecords.filter((v) => v.abnormal).length;
+  const shouldJump = urgentCount === 0 || (b && b.hidden);
+  btn.classList.toggle("is-happy-jumping", shouldJump);
+}
+
 function renderAngelTip() {
   if (!angelTips.length) angelTips = buildAngelTips();
   const tip = angelTips[angelTipIndex % angelTips.length];
@@ -4918,7 +4941,7 @@ function renderAngelTip() {
   const bodyEl = $("angelTipBody");
   const actBtn = $("angelActionBtn");
   const dot = $("angelAlertCount");
-  if (b) b.style.borderColor = "#8E80B8";
+  if (b) b.style.borderColor = "#EC8A9A";
   if (bodyEl) bodyEl.innerHTML = tip.text;
   if (actBtn) actBtn.textContent = tip.actionLabel || "前往查看 ↗";
 
@@ -4929,6 +4952,7 @@ function renderAngelTip() {
     dot.textContent = String(urgentCount);
     dot.style.display = urgentCount > 0 ? "grid" : "none";
   }
+  updateAssistantJumpState();
 }
 
 function refreshAngelTips() {
@@ -4964,6 +4988,7 @@ function toggleAngelBubble() {
   } else {
     refreshAngelTips();
   }
+  updateAssistantJumpState();
 }
 
 function angelGoToTarget() {
