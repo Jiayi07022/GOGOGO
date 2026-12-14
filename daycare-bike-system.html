@@ -1418,9 +1418,12 @@ html[data-a11y="high-contrast"] .care-tag {
   font-size: 0.94rem;
 }
 
-/* Fullscreen Bike Mode + Minimal Icon Operator Bar */
+/* Fullscreen Bike Mode: True Edge-to-Edge 100vw x 100vh Animated Scenery + Floating HUD */
 .fs-icon-bar {
   display: none;
+}
+body.bike-fullscreen {
+  overflow: hidden;
 }
 body.bike-fullscreen header,
 body.bike-fullscreen aside,
@@ -1431,55 +1434,167 @@ body.bike-fullscreen #bike .bike-btn-row {
   display: none !important;
 }
 body.bike-fullscreen .layout {
-  grid-template-columns: 1fr;
+  display: block;
   min-height: 100vh;
 }
 body.bike-fullscreen main {
-  padding: 0.75rem 1rem;
-  max-width: 100%;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  width: 100vw;
   height: 100vh;
-  display: flex;
-  flex-direction: column;
 }
-body.bike-fullscreen #bike.active {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
-body.bike-fullscreen #bike > .card {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  padding: 0.75rem 1rem;
-}
+body.bike-fullscreen #bike.active,
+body.bike-fullscreen #bike > .card,
 body.bike-fullscreen .bike-screen {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  padding: 0.85rem 1rem;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
 }
 body.bike-fullscreen .scenery-stage {
-  flex: 1;
-  height: auto;
-  min-height: 240px;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  z-index: 1;
+}
+body.bike-fullscreen .scene-badge {
+  top: 62px;
+  left: 16px;
+}
+body.bike-fullscreen .scene-coin-hud {
+  top: 62px;
+  right: 16px;
+  width: 235px;
+}
+body.bike-fullscreen .bike-toolbar {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  z-index: 25;
+  margin: 0;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(8px);
+  padding: 0.35rem 0.7rem;
+  border-radius: 14px;
+  border: 2px solid rgba(234, 88, 12, 0.45);
+}
+body.bike-fullscreen .bike-header-row {
+  position: fixed;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  margin: 0;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--orange-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+body.bike-fullscreen .bike-screen h2.greeting-title {
+  font-size: 1.25rem;
+}
+body.bike-fullscreen .inline-player-bar {
+  position: fixed;
+  top: 112px;
+  left: 16px;
+  z-index: 24;
+  max-width: 340px;
+  margin: 0;
+  background: rgba(255, 243, 230, 0.94);
+  backdrop-filter: blur(6px);
+}
+body.bike-fullscreen .hydration-tip-bar {
+  position: fixed;
+  top: 116px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  margin: 0;
+  max-width: 90vw;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+body.bike-fullscreen .encourage-box {
+  position: fixed;
+  bottom: 138px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  margin: 0;
+  padding: 0.45rem 1.2rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  font-size: 1.05rem;
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+}
+body.bike-fullscreen .metrics {
+  position: fixed;
+  bottom: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  margin: 0;
+  width: min(680px, 94vw);
+  gap: 0.5rem;
+}
+body.bike-fullscreen .metric {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(6px);
+  padding: 0.35rem 0.4rem;
+}
+body.bike-fullscreen .metric.metric-highlight {
+  background: rgba(234, 88, 12, 0.94);
+}
+body.bike-fullscreen .metric strong {
+  font-size: 1.45rem;
 }
 body.bike-fullscreen .fs-icon-bar {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  margin-top: 0.55rem;
-  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  padding: 0.35rem 0.65rem;
+  border-radius: 16px;
+  border: 2px solid var(--orange-border);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+body.bike-fullscreen .slow-toast-bubble {
+  bottom: 192px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 .fs-icon-btn {
-  width: 50px;
-  height: 44px;
+  width: 48px;
+  height: 40px;
   padding: 0;
-  border-radius: 12px;
-  font-size: 1.2rem;
+  border-radius: 10px;
+  font-size: 1.15rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
