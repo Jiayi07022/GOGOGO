@@ -31,17 +31,118 @@ html[data-font="sm"] { font-size: 14px; }
 html[data-font="md"] { font-size: 16px; }
 html[data-font="lg"] { font-size: 20px; }
 
-/* Accessibility High-Contrast Mode */
-html[data-a11y="on"] {
+/* Accessibility & Colorblind Modes */
+html[data-a11y="high-contrast"] {
   font-size: 21px;
   --orange-dark: #9A3412;
   --orange: #C2410C;
+  --orange-bright: #EA580C;
   --orange-soft: #FFEDD5;
   --orange-border: #C2410C;
   --bg: #FFFFFF;
   --ink: #000000;
   --muted: #1C1917;
   --line: #1C1917;
+}
+
+/* Red-Green Colorblind Friendly (Protanopia / Deuteranopia: Blue + Gold + Purple) */
+html[data-a11y="protanopia"] {
+  --orange-dark: #1E3A8A;
+  --orange: #1D4ED8;
+  --orange-bright: #2563EB;
+  --orange-soft: #EFF6FF;
+  --orange-border: #60A5FA;
+  --bg: #F8FAFC;
+  --ink: #0F172A;
+  --muted: #334155;
+  --line: #BFDBFE;
+  --green: #0369A1;
+  --green-bg: #E0F2FE;
+  --yellow: #B45309;
+  --yellow-bg: #FEF3C7;
+  --red: #6D28D9;
+  --red-bg: #EDE9FE;
+}
+
+/* Blue-Yellow Colorblind Friendly (Tritanopia: Teal/Cyan + Crimson) */
+html[data-a11y="tritanopia"] {
+  --orange-dark: #115E59;
+  --orange: #0F766E;
+  --orange-bright: #0D9488;
+  --orange-soft: #F0FDFA;
+  --orange-border: #5EEAD4;
+  --bg: #F8FAFC;
+  --ink: #0F172A;
+  --muted: #334155;
+  --line: #99F6E4;
+  --green: #0E7490;
+  --green-bg: #CFFAFE;
+  --yellow: #9D174D;
+  --yellow-bg: #FCE7F3;
+  --red: #BE123C;
+  --red-bg: #FFE4E6;
+}
+
+/* Monochrome High Contrast (Achromatopsia) */
+html[data-a11y="monochrome"] {
+  --orange-dark: #000000;
+  --orange: #171717;
+  --orange-bright: #404040;
+  --orange-soft: #F5F5F5;
+  --orange-border: #404040;
+  --bg: #FFFFFF;
+  --ink: #000000;
+  --muted: #262626;
+  --line: #525252;
+  --green: #171717;
+  --green-bg: #FFFFFF;
+  --yellow: #171717;
+  --yellow-bg: #E5E5E5;
+  --red: #FFFFFF;
+  --red-bg: #000000;
+}
+
+html[data-a11y="monochrome"] .scenery-svg {
+  filter: grayscale(100%) contrast(125%);
+}
+html[data-a11y="monochrome"] .s-yellow {
+  border-style: dashed;
+}
+html[data-a11y="monochrome"] .s-red {
+  border-color: #000000;
+}
+html[data-a11y="monochrome"] .coin-progress-card {
+  background: #F5F5F5;
+  border-color: #000000;
+}
+html[data-a11y="monochrome"] .coin-progress-track {
+  background: #E5E5E5;
+  border-color: #000000;
+}
+html[data-a11y="monochrome"] .coin-progress-fill {
+  background: #171717;
+}
+html[data-a11y="protanopia"] .coin-progress-card {
+  background: #EFF6FF;
+  border-color: #1D4ED8;
+}
+html[data-a11y="protanopia"] .coin-progress-track {
+  background: #DBEAFE;
+  border-color: #1D4ED8;
+}
+html[data-a11y="protanopia"] .coin-progress-fill {
+  background: linear-gradient(90deg, #2563EB, #D97706);
+}
+html[data-a11y="tritanopia"] .coin-progress-card {
+  background: #F0FDFA;
+  border-color: #0F766E;
+}
+html[data-a11y="tritanopia"] .coin-progress-track {
+  background: #CCFBF1;
+  border-color: #0F766E;
+}
+html[data-a11y="tritanopia"] .coin-progress-fill {
+  background: linear-gradient(90deg, #0F766E, #BE123C);
 }
 
 * { box-sizing: border-box; }
@@ -52,7 +153,7 @@ body {
   color: var(--ink);
   line-height: 1.6;
 }
-html[data-a11y="on"] body { line-height: 1.8; }
+html[data-a11y="high-contrast"] body { line-height: 1.8; }
 
 button, input, select, textarea { font: inherit; }
 button {
@@ -148,15 +249,17 @@ header {
   color: var(--orange-dark);
   border-color: var(--white);
 }
-.a11y-btn {
+.a11y-select {
   background: var(--white);
   color: var(--orange-dark);
   border: 2px solid var(--white);
-  padding: 0.35rem 0.75rem;
+  padding: 0.34rem 0.65rem;
   font-size: 0.85rem;
+  font-weight: 800;
   border-radius: 9px;
+  cursor: pointer;
 }
-.a11y-btn.active {
+.a11y-select.is-active {
   background: #1C1917;
   color: #FDE047;
   border-color: #FDE047;
@@ -230,11 +333,12 @@ main {
   padding: 1.15rem;
   box-shadow: 0 4px 14px rgba(184, 59, 10, 0.06);
 }
-html[data-a11y="on"] .card {
+html[data-a11y="high-contrast"] .card,
+html[data-a11y="monochrome"] .card {
   border-width: 3px;
   box-shadow: none;
 }
-html[data-a11y="on"] button {
+html[data-a11y="high-contrast"] button {
   min-height: 3rem;
   border-width: 2.5px;
 }
@@ -279,9 +383,12 @@ th { color: var(--orange-dark); font-size: 0.82rem; font-weight: 900; background
   background: var(--white);
   color: var(--ink);
 }
-html[data-a11y="on"] .field input,
-html[data-a11y="on"] .field select,
-html[data-a11y="on"] .field textarea {
+html[data-a11y="high-contrast"] .field input,
+html[data-a11y="high-contrast"] .field select,
+html[data-a11y="high-contrast"] .field textarea,
+html[data-a11y="monochrome"] .field input,
+html[data-a11y="monochrome"] .field select,
+html[data-a11y="monochrome"] .field textarea {
   border-color: var(--ink);
   border-width: 2.5px;
 }
@@ -309,10 +416,11 @@ html[data-a11y="on"] .field textarea {
   font-weight: 600;
   line-height: 1.6;
 }
-html[data-a11y="on"] .notice {
-  background: #FFF7ED;
+html[data-a11y="high-contrast"] .notice,
+html[data-a11y="monochrome"] .notice {
+  background: var(--orange-soft);
   color: #000000;
-  border-color: #C2410C;
+  border-color: var(--orange);
 }
 .muted { color: var(--muted); }
 
@@ -745,12 +853,18 @@ html[data-a11y="on"] .notice {
   </div>
 
   <div class="top-actions">
-    <div class="display-controls" role="group" aria-label="字體大小與無障礙模式切換">
+    <div class="display-controls" role="group" aria-label="字體大小與無障礙色覺模式切換">
       <span class="display-label">字體</span>
       <button class="ctrl-btn" data-font-btn="sm" onclick="setFontSize('sm')">小</button>
       <button class="ctrl-btn active" data-font-btn="md" onclick="setFontSize('md')">中</button>
       <button class="ctrl-btn" data-font-btn="lg" onclick="setFontSize('lg')">大</button>
-      <button class="a11y-btn" id="a11yToggle" onclick="toggleA11y()" aria-pressed="false">♿ 無障礙模式：關</button>
+      <select class="a11y-select" id="a11ySelect" onchange="setA11yMode(this.value)" aria-label="無障礙與色盲友善色彩模式">
+        <option value="off">♿ 無障礙模式：標準（橘白）</option>
+        <option value="high-contrast">♿ 高對比無障礙（放大＋粗框）</option>
+        <option value="protanopia">👁️ 紅綠色盲友善（藍黃高對比）</option>
+        <option value="tritanopia">👁️ 藍黃色盲友善（青紅高對比）</option>
+        <option value="monochrome">👁️ 全色盲友善（黑白高對比）</option>
+      </select>
     </div>
     <button class="outline-white" onclick="switchPage('bike')">長輩運動畫面 ↗</button>
   </div>
@@ -1291,7 +1405,7 @@ let slowBubbleTimer = null;
 let progressResetTimer = null;
 
 const $ = (id) => document.getElementById(id);
-const statusText = { green: "正常運動", yellow: "需要留意", red: "需要協助" };
+const statusText = { green: "✓ 正常運動", yellow: "▲ 需要留意", red: "✖ 需要協助" };
 
 function formatDuration(totalSec) {
   const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
@@ -1307,15 +1421,14 @@ function setFontSize(size) {
   });
 }
 
-function toggleA11y() {
+function setA11yMode(mode) {
   const html = document.documentElement;
-  const isOn = html.getAttribute("data-a11y") === "on";
-  const next = isOn ? "off" : "on";
-  html.setAttribute("data-a11y", next);
-  const btn = $("a11yToggle");
-  btn.classList.toggle("active", next === "on");
-  btn.setAttribute("aria-pressed", next === "on" ? "true" : "false");
-  btn.textContent = next === "on" ? "♿ 無障礙模式：開" : "♿ 無障礙模式：關";
+  html.setAttribute("data-a11y", mode);
+  const sel = $("a11ySelect");
+  if (sel) {
+    sel.value = mode;
+    sel.classList.toggle("is-active", mode !== "off");
+  }
 }
 
 /* Route Switcher (Mountain / Coast) & Sound Toggle */
