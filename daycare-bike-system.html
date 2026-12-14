@@ -1539,8 +1539,9 @@ body.bike-fullscreen .fs-icon-bar {
       <button data-page="assessment" onclick="switchPage('assessment')">▤　跨專業評估</button>
     </nav>
     <div class="notice" style="margin-top:1.4rem">
-      提醒：本網站目前為展示原型，資料為模擬資料，尚未連接真實 NFC、感測器或雲端。
+      提醒：本網站會自動保存您修改的音樂連結、長輩資料與紀錄於此瀏覽器中，重新整理不會遺失。
     </div>
+    <button class="soft" style="width:100%;margin-top:0.65rem;font-size:0.82rem;padding:0.5rem" onclick="resetDemoData()">↺ 重置為預設模擬資料</button>
   </aside>
 
   <main>
@@ -2599,6 +2600,78 @@ let redeemed = 0;
 let slowBubbleTimer = null;
 let progressResetTimer = null;
 
+const STORAGE_KEY = "rainforest_bike_care_state_v1";
+
+function persistAppState() {
+  try {
+    const safeMembers = members.map((m) => {
+      const copy = Object.assign({}, m);
+      // ObjectURLs don't survive page reloads
+      delete copy.humanVoiceUrl;
+      return copy;
+    });
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        members: safeMembers,
+        selected,
+        history,
+        assessments,
+        vitalRecords,
+        redeemed
+      })
+    );
+  } catch (err) {
+    // Ignore storage quota errors
+  }
+}
+
+function hydrateAppState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved && Array.isArray(saved.members) && saved.members.length > 0) {
+      const defaultsById = new Map(members.map((m) => [m.id, m]));
+      members.length = 0;
+      saved.members.forEach((sm) => {
+        const def = defaultsById.get(sm.id) || {};
+        members.push(Object.assign({}, def, sm));
+      });
+    }
+    if (typeof saved.selected === "number" && members.some((m) => m.id === saved.selected)) {
+      selected = saved.selected;
+    }
+    if (Array.isArray(saved.history)) {
+      history.length = 0;
+      history.push(...saved.history);
+    }
+    if (Array.isArray(saved.assessments)) {
+      assessments.length = 0;
+      assessments.push(...saved.assessments);
+    }
+    if (Array.isArray(saved.vitalRecords)) {
+      vitalRecords.length = 0;
+      vitalRecords.push(...saved.vitalRecords);
+    }
+    if (typeof saved.redeemed === "number") {
+      redeemed = saved.redeemed;
+    }
+  } catch (err) {
+    // Ignore corrupt storage
+  }
+}
+
+function resetDemoData() {
+  if (!confirm("確定要將所有長輩資料、音樂連結與紀錄還原為預設模擬資料嗎？")) return;
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (err) {}
+  location.reload();
+}
+
+hydrateAppState();
+
 const $ = (id) => document.getElementById(id);
 const statusText = { green: "✓ 正常運動", yellow: "▲ 需要留意", red: "✖ 需要協助" };
 
@@ -3556,7 +3629,8 @@ function saveMember(id) {
   m.music = $("musicEdit").value.trim();
   m.musicUrl = $("musicUrlEdit").value.trim();
   m.goal = Math.max(1, Number($("goalEdit").value) || 1);
-  alert("已儲存長輩個人化資料！");
+  persistAppState();
+  alert("已儲存長輩個人化資料（已自動保存於瀏覽器，重整不會遺失）！");
   renderMembers();
   renderDashboard();
 }
@@ -3633,6 +3707,7 @@ function submitAddMember(e) {
     weeklyMinutes: [0, 0, 0, 0, 0, 0]
   });
   selected = id;
+  persistAppState();
   closeAddMemberModal();
   setupSelects();
   renderMembers();
@@ -3771,6 +3846,7 @@ function simulateRide() {
   }
   updateCoinProgressUI(m, earnedCoins);
   updateSceneMotion();
+  persistAppState();
   renderDashboard();
 }
 
@@ -3952,6 +4028,7 @@ function redeem(itemId) {
   m.coins -= item.cost;
   redeemed++;
   history.unshift(`${m.name} 兌換 ${item.name}（${item.packStyle}），使用 ${item.cost} 枚健康幣`);
+  persistAppState();
   renderRewards();
   renderDashboard();
 }
@@ -3987,6 +4064,7 @@ function saveVitalSign() {
     reason: reasons.join("、"),
     time: timeStr
   });
+  persistAppState();
 
   renderVitals();
   if (abnormal) {
@@ -4034,6 +4112,7 @@ function saveAssessment() {
   };
   assessments.unshift(a);
   $("assessNote").value = "";
+  persistAppState();
   renderAssessments();
   alert("評估紀錄已加入本次展示資料。");
 }
