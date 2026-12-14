@@ -1538,6 +1538,22 @@ body.bike-fullscreen .angel-assistant {
   from { transform: translateY(0px); }
   to { transform: translateY(-3px); }
 }
+.angel-heart-pop {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.45rem;
+  pointer-events: none;
+  z-index: 10;
+  animation: angelHeartRise 1.15s cubic-bezier(0.2, 0.85, 0.35, 1) forwards;
+}
+@keyframes angelHeartRise {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.45); }
+  25% { opacity: 1; transform: translate(-50%, -8px) scale(1.2); }
+  65% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -44px) scale(0.85); }
+}
 @media (max-width: 960px) {
   .angel-assistant { bottom: 68px; right: 10px; }
   .angel-avatar-btn { width: 76px; height: 90px; }
@@ -1766,6 +1782,22 @@ body.bike-fullscreen .slow-toast-bubble {
 
 /* Mobile Tabbar */
 .tabbar { display: none; }
+.angel-heart-pop {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.45rem;
+  pointer-events: none;
+  z-index: 10;
+  animation: angelHeartRise 1.15s cubic-bezier(0.2, 0.85, 0.35, 1) forwards;
+}
+@keyframes angelHeartRise {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.45); }
+  25% { opacity: 1; transform: translate(-50%, -8px) scale(1.2); }
+  65% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -44px) scale(0.85); }
+}
 @media (max-width: 960px) {
   .layout { grid-template-columns: 1fr; }
   aside { display: none; }
@@ -4826,11 +4858,27 @@ function nextAngelTip() {
   renderAngelTip();
 }
 
+function spawnAngelHeart() {
+  const btn = document.querySelector(".angel-avatar-btn");
+  if (!btn) return;
+  const heart = document.createElement("span");
+  heart.className = "angel-heart-pop";
+  heart.textContent = "💗";
+  heart.setAttribute("aria-hidden", "true");
+  btn.appendChild(heart);
+  setTimeout(() => heart.remove(), 1200);
+}
+
 function toggleAngelBubble() {
   const b = $("angelBubble");
   if (!b) return;
-  b.hidden = !b.hidden;
-  if (!b.hidden) refreshAngelTips();
+  const willClose = !b.hidden;
+  b.hidden = willClose;
+  if (willClose) {
+    spawnAngelHeart();
+  } else {
+    refreshAngelTips();
+  }
 }
 
 function angelGoToTarget() {
