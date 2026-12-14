@@ -2611,26 +2611,26 @@ body.bike-fullscreen .slow-toast-bubble {
             </div>
             <div class="vital-grid">
               <div class="field" style="margin:0.35rem 0">
-                <label for="vitalSys">收縮壓</label>
-                <input id="vitalSys" type="number" value="128" min="60" max="240">
+                <label for="vitalSys">收縮壓 (90–140)</label>
+                <input id="vitalSys" type="number" value="124" min="60" max="250">
               </div>
               <div class="field" style="margin:0.35rem 0">
-                <label for="vitalDia">舒張壓</label>
-                <input id="vitalDia" type="number" value="78" min="40" max="150">
+                <label for="vitalDia">舒張壓 (60–90)</label>
+                <input id="vitalDia" type="number" value="78" min="30" max="150">
               </div>
               <div class="field" style="margin:0.35rem 0">
-                <label for="vitalHr">心跳 (次/分)</label>
-                <input id="vitalHr" type="number" value="76" min="35" max="180">
+                <label for="vitalHr">心跳 (60–100)</label>
+                <input id="vitalHr" type="number" value="76" min="35" max="200">
               </div>
               <div class="field" style="margin:0.35rem 0">
-                <label for="vitalSpo2">血氧 (%)</label>
+                <label for="vitalSpo2">血氧 (95–100%)</label>
                 <input id="vitalSpo2" type="number" value="98" min="70" max="100">
               </div>
             </div>
-            <button class="primary" style="margin-top:0.5rem" onclick="saveVitalSign()">💾 儲存生命徵象（自動安全檢核）</button>
+            <button class="primary" style="margin-top:0.5rem" onclick="saveVitalSign()">💾 儲存生命徵象（自動檢核）</button>
           </div>
           <div>
-            <div class="sub" style="margin-bottom:0.45rem">自動警示標準：收縮壓 ≥160 或 ≤90、舒張壓 ≥100、心跳 ≥120、血氧 &lt;94%</div>
+            <div class="sub" style="margin-bottom:0.45rem">正常範圍：血壓 90–140 / 60–90 mmHg、心跳 60–100 次/分、血氧 95–100%（超出範圍或輸入錯誤將由右下角小天使即時提醒）</div>
             <div id="vitalHistory" style="max-height:210px;overflow-y:auto"></div>
           </div>
         </div>
@@ -4546,21 +4546,53 @@ function redeem(itemId) {
   renderDashboard();
 }
 
-/* Vital Signs (Pre / Post Exercise) */
+function angelAlertMessage(htmlMsg, isError) {
+  const b = $("angelBubble");
+  const bodyEl = $("angelTipBody");
+  const actBtn = $("angelActionBtn");
+  if (!b || !bodyEl) return;
+  b.hidden = false;
+  b.style.borderColor = isError ? "var(--red)" : "#8E80B8";
+  bodyEl.innerHTML = htmlMsg;
+  if (actBtn) actBtn.textContent = "我知道了 ✓";
+  if (!isError) spawnAngelHeart();
+}
+
+/* Vital Signs (Pre / Post Exercise) with Anti-Garbage Validation & Angel Alerts */
 function saveVitalSign() {
   const m = members.find((x) => x.id === Number($("vitalMember").value));
   if (!m) return;
   const stage = $("vitalStage").value;
-  const sys = Number($("vitalSys").value) || 0;
-  const dia = Number($("vitalDia").value) || 0;
-  const hr = Number($("vitalHr").value) || 0;
-  const spo2 = Number($("vitalSpo2").value) || 0;
+  const sys = Number($("vitalSys").value);
+  const dia = Number($("vitalDia").value);
+  const hr = Number($("vitalHr").value);
+  const spo2 = Number($("vitalSpo2").value);
 
+  // 1. Strict physiological sanity validation (prevents random/nonsense inputs)
+  const invalidErrors = [];
+  if (!Number.isFinite(sys) || sys < 60 || sys > 250) invalidErrors.push("收縮壓需在 60–250 之間");
+  if (!Number.isFinite(dia) || dia < 30 || dia > 150) invalidErrors.push("舒張壓需在 30–150 之間");
+  if (Number.isFinite(sys) && Number.isFinite(dia) && sys <= dia) invalidErrors.push("收縮壓必須大於舒張壓");
+  if (!Number.isFinite(hr) || hr < 35 || hr > 200) invalidErrors.push("心跳需在 35–200 次/分之間");
+  if (!Number.isFinite(spo2) || spo2 < 70 || spo2 > 100) invalidErrors.push("血氧需在 70–100% 之間");
+
+  if (invalidErrors.length > 0) {
+    angelAlertMessage(
+      `❌ <b>輸入數值有誤，未儲存！</b><br>${invalidErrors.join("；")}。<br>請重新確認數值喔！`,
+      true
+    );
+    return;
+  }
+
+  // 2. Clinical normal range check (90-140 / 60-90 / 60-100 / 95-100%)
   const reasons = [];
-  if (sys >= 160 || sys <= 90) reasons.push(`收縮壓異常(${sys})`);
-  if (dia >= 100) reasons.push(`舒張壓偏高(${dia})`);
-  if (hr >= 120 || hr <= 50) reasons.push(`心跳異常(${hr})`);
-  if (spo2 < 94) reasons.push(`血氧偏低(${spo2}%)`);
+  if (sys > 140) reasons.push(`收縮壓偏高(${sys})`);
+  if (sys < 90) reasons.push(`收縮壓偏低(${sys})`);
+  if (dia > 90) reasons.push(`舒張壓偏高(${dia})`);
+  if (dia < 60) reasons.push(`舒張壓偏低(${dia})`);
+  if (hr > 100) reasons.push(`心跳偏快(${hr})`);
+  if (hr < 60) reasons.push(`心跳偏慢(${hr})`);
+  if (spo2 < 95) reasons.push(`血氧偏低(${spo2}%)`);
 
   const abnormal = reasons.length > 0;
   const now = new Date();
@@ -4578,12 +4610,19 @@ function saveVitalSign() {
     time: timeStr
   });
   persistAppState();
-
   renderVitals();
+  refreshAngelTips();
+
   if (abnormal) {
-    alert(`⚠️ 生命徵象異常警示！\n「${m.name}」（${stage}）：${reasons.join("、")}\n請立即由護理師確認安全，必要時暫停運動。`);
+    angelAlertMessage(
+      `🚨 <b>生命徵象異常提醒！</b><br><b>${m.name}</b>（${stage}）：${reasons.join("、")}。<br>請由護理師現場確認安全再決定是否運動喔！`,
+      true
+    );
   } else {
-    alert(`✓ 已儲存「${m.name}」的${stage}生命徵象（數值平穩）！`);
+    angelAlertMessage(
+      `✓ <b>${m.name}</b>（${stage}）生命徵象已儲存，血壓 ${sys}/${dia}、心跳 ${hr}、血氧 ${spo2}% 都在正常範圍內喔！`,
+      false
+    );
   }
 }
 
@@ -4831,9 +4870,11 @@ function buildAngelTips() {
 function renderAngelTip() {
   if (!angelTips.length) angelTips = buildAngelTips();
   const tip = angelTips[angelTipIndex % angelTips.length];
+  const b = $("angelBubble");
   const bodyEl = $("angelTipBody");
   const actBtn = $("angelActionBtn");
   const dot = $("angelAlertCount");
+  if (b) b.style.borderColor = "#8E80B8";
   if (bodyEl) bodyEl.innerHTML = tip.text;
   if (actBtn) actBtn.textContent = tip.actionLabel || "前往查看 ↗";
 
