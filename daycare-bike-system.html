@@ -598,10 +598,59 @@ html[data-a11y="monochrome"] .notice {
   border-color: #D6D3D1;
   color: #44403C;
 }
+.care-tag.tag-stamina {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #065F46;
+}
 html[data-a11y="monochrome"] .care-tag,
 html[data-a11y="high-contrast"] .care-tag {
   border-color: var(--ink);
   color: var(--ink);
+}
+
+/* Modal for Adding Senior */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 25, 23, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 100;
+}
+.modal-overlay[hidden] {
+  display: none;
+}
+.modal-box {
+  background: var(--white);
+  border: 3px solid var(--orange);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 1.35rem 1.45rem;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.28);
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.modal-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.modal-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+@media (max-width: 520px) {
+  .modal-grid-2 { grid-template-columns: 1fr; }
 }
 
 /* Scene Animations */
@@ -1562,6 +1611,65 @@ html[data-a11y="high-contrast"] .care-tag {
   <button data-page="assessment" onclick="switchPage('assessment')">▤<br>評估</button>
 </div>
 
+<!-- Add Senior Modal -->
+<div class="modal-overlay" id="addMemberModal" hidden onclick="if(event.target===this)closeAddMemberModal()">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="addMemberModalTitle">
+    <div class="modal-head">
+      <h2 id="addMemberModalTitle">＋ 新增長輩資料</h2>
+      <button class="soft" style="padding:0.35rem 0.7rem" onclick="closeAddMemberModal()" aria-label="關閉">✕</button>
+    </div>
+    <div class="notice" style="margin-bottom:0.75rem;padding:0.55rem 0.85rem">
+      自動生成 NFC 編號：<b id="newNfcPreview">NFC-005</b>
+    </div>
+    <form id="addMemberForm" onsubmit="submitAddMember(event)">
+      <div class="modal-grid-2">
+        <div class="field" style="margin:0.35rem 0">
+          <label for="newMemberName">長輩姓名 *</label>
+          <input id="newMemberName" type="text" placeholder="例如：李奶奶" required>
+        </div>
+        <div class="field" style="margin:0.35rem 0">
+          <label for="newMemberAge">年齡</label>
+          <input id="newMemberAge" type="number" min="50" max="110" value="78" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="newMemberDementia">失智等級</label>
+        <select id="newMemberDementia"></select>
+      </div>
+      <div class="field">
+        <label for="newMemberDisability">失能狀態</label>
+        <select id="newMemberDisability"></select>
+      </div>
+      <div class="field">
+        <label for="newMemberStamina">體力狀態</label>
+        <select id="newMemberStamina"></select>
+      </div>
+
+      <div class="modal-grid-2">
+        <div class="field" style="margin:0.35rem 0">
+          <label for="newMemberMusic">喜歡的音樂</label>
+          <input id="newMemberMusic" type="text" value="台灣懷舊老歌">
+        </div>
+        <div class="field" style="margin:0.35rem 0">
+          <label for="newMemberGoal">每日運動目標（分鐘）</label>
+          <input id="newMemberGoal" type="number" min="1" max="60" value="10" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="newMemberMusicUrl">音樂連結（選填）</label>
+        <input id="newMemberMusicUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+      </div>
+
+      <div class="actions" style="justify-content:flex-end;margin-top:0.9rem">
+        <button type="button" class="soft" onclick="closeAddMemberModal()">取消</button>
+        <button type="submit" class="primary">確認新增長輩</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 const LAPS_PER_COIN = 15;
 
@@ -1582,11 +1690,18 @@ const DISABILITY_OPTIONS = [
   "CMS 6 級（重度失能）"
 ];
 
+const STAMINA_OPTIONS = [
+  "體力良好（可持續 15 分鐘以上）",
+  "體力中等（建議 8–12 分鐘）",
+  "體力較弱（建議分段 5 分鐘）",
+  "今日較疲倦（需密切留意）"
+];
+
 const members = [
-  { id: 1, name: "王阿姨", age: 78, tag: "NFC-001", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 3 級（輕度失能）", music: "鄧麗君經典歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E9%84%A7%E9%BA%97%E5%90%9B%E7%B6%93%E5%85%B8%E6%AD%8C%E6%9B%B2", goal: 10, coins: 20, status: "green", speed: 12, laps: 120, seconds: 510, coinProgress: 10 },
-  { id: 2, name: "林爺爺", age: 83, tag: "NFC-002", dementiaLevel: "中度失智（CDR 2）", disabilityStatus: "CMS 4 級（中度失能）", music: "台語老歌", musicUrl: "https://www.youtube.com/results?search_query=%E5%8F%B0%E8%AA%9E%E7%B6%93%E5%85%B8%E8%80%81%E6%AD%8C", goal: 8, coins: 35, status: "yellow", speed: 6, laps: 65, seconds: 320, coinProgress: 12 },
-  { id: 3, name: "陳阿姨", age: 75, tag: "NFC-003", dementiaLevel: "極輕度失智（CDR 0.5）", disabilityStatus: "CMS 2 級（輕度失能）", music: "輕快國語歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E6%87%B7%E8%88%8A%E5%9C%8B%E8%AA%9E%E8%80%81%E6%AD%8C", goal: 12, coins: 15, status: "green", speed: 10, laps: 98, seconds: 440, coinProgress: 8 },
-  { id: 4, name: "張爺爺", age: 81, tag: "NFC-004", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 5 級（中重度失能）", music: "古典音樂", musicUrl: "https://www.youtube.com/results?search_query=%E8%BC%95%E9%AC%86%E5%8F%A4%E5%85%B8%E9%9F%B3%E6%A8%82", goal: 6, coins: 5, status: "red", speed: 0, laps: 0, seconds: 0, coinProgress: 5 }
+  { id: 1, name: "王阿姨", age: 78, tag: "NFC-001", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 3 級（輕度失能）", staminaStatus: "體力良好（可持續 15 分鐘以上）", music: "鄧麗君經典歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E9%84%A7%E9%BA%97%E5%90%9B%E7%B6%93%E5%85%B8%E6%AD%8C%E6%9B%B2", goal: 10, coins: 20, status: "green", speed: 12, laps: 120, seconds: 510, coinProgress: 10 },
+  { id: 2, name: "林爺爺", age: 83, tag: "NFC-002", dementiaLevel: "中度失智（CDR 2）", disabilityStatus: "CMS 4 級（中度失能）", staminaStatus: "體力較弱（建議分段 5 分鐘）", music: "台語老歌", musicUrl: "https://www.youtube.com/results?search_query=%E5%8F%B0%E8%AA%9E%E7%B6%93%E5%85%B8%E8%80%81%E6%AD%8C", goal: 8, coins: 35, status: "yellow", speed: 6, laps: 65, seconds: 320, coinProgress: 12 },
+  { id: 3, name: "陳阿姨", age: 75, tag: "NFC-003", dementiaLevel: "極輕度失智（CDR 0.5）", disabilityStatus: "CMS 2 級（輕度失能）", staminaStatus: "體力良好（可持續 15 分鐘以上）", music: "輕快國語歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E6%87%B7%E8%88%8A%E5%9C%8B%E8%AA%9E%E8%80%81%E6%AD%8C", goal: 12, coins: 15, status: "green", speed: 10, laps: 98, seconds: 440, coinProgress: 8 },
+  { id: 4, name: "張爺爺", age: 81, tag: "NFC-004", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 5 級（中重度失能）", staminaStatus: "今日較疲倦（需密切留意）", music: "古典音樂", musicUrl: "https://www.youtube.com/results?search_query=%E8%BC%95%E9%AC%86%E5%8F%A4%E5%85%B8%E9%9F%B3%E6%A8%82", goal: 6, coins: 5, status: "red", speed: 0, laps: 0, seconds: 0, coinProgress: 5 }
 ];
 
 const slowEncouragements = [
@@ -1866,6 +1981,7 @@ function renderMembers() {
           <div class="care-tags">
             <span class="care-tag">失智：${m.dementiaLevel || "未設定"}</span>
             <span class="care-tag tag-disability">失能：${m.disabilityStatus || "未設定"}</span>
+            <span class="care-tag tag-stamina">體力：${m.staminaStatus || "未設定"}</span>
           </div>
         </div>
         <span class="status s-${m.status}">${statusText[m.status]}</span>
@@ -1889,6 +2005,9 @@ function showMember(id) {
   const disabilitySelectHtml = DISABILITY_OPTIONS.map(
     (opt) => `<option value="${opt}" ${m.disabilityStatus === opt ? "selected" : ""}>${opt}</option>`
   ).join("");
+  const staminaSelectHtml = STAMINA_OPTIONS.map(
+    (opt) => `<option value="${opt}" ${m.staminaStatus === opt ? "selected" : ""}>${opt}</option>`
+  ).join("");
 
   $("memberDetail").innerHTML = `
     <div class="profile" style="margin-bottom:0.8rem">
@@ -1901,6 +2020,7 @@ function showMember(id) {
     <div class="field"><label>NFC 綁定狀態</label><div class="status s-green"><i class="dot"></i>已綁定（展示）</div></div>
     <div class="field"><label for="dementiaEdit">失智等級</label><select id="dementiaEdit">${dementiaSelectHtml}</select></div>
     <div class="field"><label for="disabilityEdit">失能狀態</label><select id="disabilityEdit">${disabilitySelectHtml}</select></div>
+    <div class="field"><label for="staminaEdit">體力狀態</label><select id="staminaEdit">${staminaSelectHtml}</select></div>
     <div class="field"><label for="musicEdit">喜歡的音樂</label><input id="musicEdit" value="${m.music}"></div>
     <div class="field">
       <label for="musicUrlEdit">音樂連結（YouTube / 線上音樂網址）</label>
@@ -1919,6 +2039,7 @@ function saveMember(id) {
   const m = members.find((x) => x.id === id);
   m.dementiaLevel = $("dementiaEdit").value;
   m.disabilityStatus = $("disabilityEdit").value;
+  m.staminaStatus = $("staminaEdit").value;
   m.music = $("musicEdit").value.trim();
   m.musicUrl = $("musicUrlEdit").value.trim();
   m.goal = Math.max(1, Number($("goalEdit").value) || 1);
@@ -1937,19 +2058,42 @@ function simulateNFC(id) {
 }
 
 function addMember() {
-  const name = prompt("請輸入長輩姓名");
+  const nextId = Math.max(...members.map((m) => m.id)) + 1;
+  $("newNfcPreview").textContent = "NFC-" + String(nextId).padStart(3, "0");
+  $("newMemberName").value = "";
+  $("newMemberAge").value = "78";
+  $("newMemberMusic").value = "台灣懷舊老歌";
+  $("newMemberMusicUrl").value = "";
+  $("newMemberGoal").value = "10";
+
+  $("newMemberDementia").innerHTML = DEMENTIA_OPTIONS.map((o) => `<option value="${o}">${o}</option>`).join("");
+  $("newMemberDisability").innerHTML = DISABILITY_OPTIONS.map((o) => `<option value="${o}">${o}</option>`).join("");
+  $("newMemberStamina").innerHTML = STAMINA_OPTIONS.map((o) => `<option value="${o}">${o}</option>`).join("");
+
+  $("addMemberModal").hidden = false;
+  $("newMemberName").focus();
+}
+
+function closeAddMemberModal() {
+  $("addMemberModal").hidden = true;
+}
+
+function submitAddMember(e) {
+  e.preventDefault();
+  const name = $("newMemberName").value.trim();
   if (!name) return;
   const id = Math.max(...members.map((m) => m.id)) + 1;
   members.push({
     id,
-    name: name.trim(),
-    age: 80,
+    name,
+    age: Math.max(50, Number($("newMemberAge").value) || 78),
     tag: "NFC-" + String(id).padStart(3, "0"),
-    dementiaLevel: "極輕度失智（CDR 0.5）",
-    disabilityStatus: "CMS 2 級（輕度失能）",
-    music: "台灣懷舊老歌",
-    musicUrl: "",
-    goal: 10,
+    dementiaLevel: $("newMemberDementia").value,
+    disabilityStatus: $("newMemberDisability").value,
+    staminaStatus: $("newMemberStamina").value,
+    music: $("newMemberMusic").value.trim() || "台灣懷舊老歌",
+    musicUrl: $("newMemberMusicUrl").value.trim(),
+    goal: Math.max(1, Number($("newMemberGoal").value) || 10),
     coins: 0,
     status: "green",
     speed: 0,
@@ -1958,6 +2102,7 @@ function addMember() {
     coinProgress: 0
   });
   selected = id;
+  closeAddMemberModal();
   setupSelects();
   renderMembers();
   renderDashboard();
