@@ -482,6 +482,35 @@ html[data-a11y="monochrome"] .notice {
   border-radius: 999px;
   font-weight: 800;
   font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.music-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--orange);
+  color: var(--white);
+  text-decoration: none;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+.music-link-btn:hover {
+  background: var(--orange-dark);
+}
+.kbd-tag {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.24);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  border-radius: 6px;
+  padding: 0.05rem 0.42rem;
+  font-size: 0.82rem;
+  font-weight: 900;
+  margin-left: 0.25rem;
+  vertical-align: middle;
 }
 
 /* Animated Scenery Stage */
@@ -1236,7 +1265,7 @@ html[data-a11y="monochrome"] .notice {
 
           <!-- 4 Action Buttons -->
           <div class="bike-btn-row">
-            <button class="primary" onclick="simulateRide()">▶ 模擬踩踏 +10 圈</button>
+            <button class="primary" id="btnSimRide" onclick="simulateRide()">▶ 模擬踩踏 +10 圈 <span class="kbd-tag">空白鍵</span></button>
             <button class="soft" onclick="simulateSlowDown()">🐢 模擬踏板變慢</button>
             <button class="warn" onclick="pauseRide()">Ⅱ 暫停休息</button>
             <button class="danger" onclick="reportDiscomfort()">🚨 我身體不舒服</button>
@@ -1244,7 +1273,7 @@ html[data-a11y="monochrome"] .notice {
         </div>
 
         <div class="notice" style="margin-top:0.95rem">
-          提示：騎乘中若數秒未踩踏，速度會自然放慢並自動跳出鼓勵話語；也可點擊「🐢 模擬踏板變慢」立即展示慢速鼓勵效果。
+          快捷鍵提示：在運動畫面按鍵盤 <b>空白鍵（Space）</b> 或 <b>＋ 鍵</b> 可直接「模擬踩踏 +10 圈」！騎乘中若數秒未踩踏，速度會自然放慢並自動跳出鼓勵話語；也可點擊「🐢 模擬踏板變慢」立即展示慢速鼓勵效果。
         </div>
       </div>
     </section>
@@ -1373,10 +1402,10 @@ html[data-a11y="monochrome"] .notice {
 const LAPS_PER_COIN = 15;
 
 const members = [
-  { id: 1, name: "王阿姨", age: 78, tag: "NFC-001", music: "鄧麗君經典歌曲", goal: 10, coins: 20, status: "green", speed: 12, laps: 120, seconds: 510, coinProgress: 10 },
-  { id: 2, name: "林爺爺", age: 83, tag: "NFC-002", music: "台語老歌", goal: 8, coins: 35, status: "yellow", speed: 6, laps: 65, seconds: 320, coinProgress: 12 },
-  { id: 3, name: "陳阿姨", age: 75, tag: "NFC-003", music: "輕快國語歌曲", goal: 12, coins: 15, status: "green", speed: 10, laps: 98, seconds: 440, coinProgress: 8 },
-  { id: 4, name: "張爺爺", age: 81, tag: "NFC-004", music: "古典音樂", goal: 6, coins: 5, status: "red", speed: 0, laps: 0, seconds: 0, coinProgress: 5 }
+  { id: 1, name: "王阿姨", age: 78, tag: "NFC-001", music: "鄧麗君經典歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E9%84%A7%E9%BA%97%E5%90%9B%E7%B6%93%E5%85%B8%E6%AD%8C%E6%9B%B2", goal: 10, coins: 20, status: "green", speed: 12, laps: 120, seconds: 510, coinProgress: 10 },
+  { id: 2, name: "林爺爺", age: 83, tag: "NFC-002", music: "台語老歌", musicUrl: "https://www.youtube.com/results?search_query=%E5%8F%B0%E8%AA%9E%E7%B6%93%E5%85%B8%E8%80%81%E6%AD%8C", goal: 8, coins: 35, status: "yellow", speed: 6, laps: 65, seconds: 320, coinProgress: 12 },
+  { id: 3, name: "陳阿姨", age: 75, tag: "NFC-003", music: "輕快國語歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E6%87%B7%E8%88%8A%E5%9C%8B%E8%AA%9E%E8%80%81%E6%AD%8C", goal: 12, coins: 15, status: "green", speed: 10, laps: 98, seconds: 440, coinProgress: 8 },
+  { id: 4, name: "張爺爺", age: 81, tag: "NFC-004", music: "古典音樂", musicUrl: "https://www.youtube.com/results?search_query=%E8%BC%95%E9%AC%86%E5%8F%A4%E5%85%B8%E9%9F%B3%E6%A8%82", goal: 6, coins: 5, status: "red", speed: 0, laps: 0, seconds: 0, coinProgress: 5 }
 ];
 
 const slowEncouragements = [
@@ -1674,6 +1703,11 @@ function showMember(id) {
     </div>
     <div class="field"><label>NFC 綁定狀態</label><div class="status s-green"><i class="dot"></i>已綁定（展示）</div></div>
     <div class="field"><label for="musicEdit">喜歡的音樂</label><input id="musicEdit" value="${m.music}"></div>
+    <div class="field">
+      <label for="musicUrlEdit">音樂連結（YouTube / 線上音樂網址）</label>
+      <input id="musicUrlEdit" type="url" placeholder="https://www.youtube.com/watch?v=..." value="${m.musicUrl || ""}">
+      ${m.musicUrl ? `<div style="margin-top:0.25rem"><a href="${m.musicUrl}" target="_blank" rel="noopener noreferrer" class="music-link-btn">▶ 測試開啟音樂連結 ↗</a></div>` : ""}
+    </div>
     <div class="field"><label for="goalEdit">個人每日運動目標（分鐘）</label><input id="goalEdit" type="number" min="1" value="${m.goal}"></div>
     <div class="field"><label>目前健康幣</label><b style="color:var(--orange-dark);font-size:1.15rem">${m.coins} 枚</b></div>
     <div class="actions" style="margin-top:0.8rem">
@@ -1684,7 +1718,8 @@ function showMember(id) {
 
 function saveMember(id) {
   const m = members.find((x) => x.id === id);
-  m.music = $("musicEdit").value;
+  m.music = $("musicEdit").value.trim();
+  m.musicUrl = $("musicUrlEdit").value.trim();
   m.goal = Math.max(1, Number($("goalEdit").value) || 1);
   alert("已儲存長輩個人化資料！");
   renderMembers();
@@ -1709,6 +1744,7 @@ function addMember() {
     age: 80,
     tag: "NFC-" + String(id).padStart(3, "0"),
     music: "台灣懷舊老歌",
+    musicUrl: "",
     goal: 10,
     coins: 0,
     status: "green",
@@ -1739,7 +1775,10 @@ function selectBikeMember() {
   if (!m) return;
 
   $("bikeGreeting").textContent = `${m.name}，今天一起來運動！`;
-  $("bikeMusicChip").textContent = `🎵 ${m.music}`;
+  const chip = $("bikeMusicChip");
+  chip.innerHTML = m.musicUrl
+    ? `<span>🎵 ${m.music}</span><a href="${m.musicUrl}" target="_blank" rel="noopener noreferrer" class="music-link-btn">▶ 播放 ↗</a>`
+    : `<span>🎵 ${m.music}</span>`;
   $("speed").textContent = m.speed;
   $("laps").textContent = m.laps;
   $("duration").textContent = formatDuration(m.seconds);
@@ -1957,6 +1996,19 @@ function renderAssessments() {
         .join("")
     : "尚無評估紀錄。";
 }
+
+/* Keyboard Shortcut: Space or '+' on Bike page -> +10 laps */
+document.addEventListener("keydown", (e) => {
+  const bikeActive = $("bike").classList.contains("active");
+  if (!bikeActive) return;
+  const tag = (document.activeElement && document.activeElement.tagName || "").toUpperCase();
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+  if (e.code === "Space" || e.key === "+" || e.key === "=") {
+    e.preventDefault();
+    simulateRide();
+  }
+});
 
 /* Init */
 $("assessDate").value = new Date().toISOString().slice(0, 10);
