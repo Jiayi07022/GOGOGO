@@ -1606,6 +1606,21 @@ body.bike-fullscreen .fs-icon-bar {
           </div>
         </div>
       </div>
+
+      <!-- Dashboard 7-Day Personal Exercise Trend Panel -->
+      <div class="card" style="margin-top:1rem">
+        <div class="heading" style="margin-bottom:0.4rem">
+          <div>
+            <h2 style="margin:0">📈 長輩個人運動趨勢（近 7 天・只跟自己比）</h2>
+            <div class="sub">快速檢視個別長輩近一週運動分鐘數與個人目標達成情形</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem">
+            <label for="dashTrendMember" style="font-size:0.86rem;font-weight:800">檢視長輩：</label>
+            <select id="dashTrendMember" onchange="renderDashboardTrend()" style="border:2px solid var(--orange-border);border-radius:10px;padding:0.4rem 0.65rem;background:var(--white);color:var(--ink);font-weight:800"></select>
+          </div>
+        </div>
+        <div id="dashboardTrendBox"></div>
+      </div>
     </section>
 
     <!-- 2. Members / NFC -->
@@ -3249,8 +3264,19 @@ function renderDashboard() {
         )
         .join("")
     : `<p class="muted">目前所有長輩皆正常運動，無待處理提醒。</p>`;
+
+  renderDashboardTrend();
 }
 
+function renderDashboardTrend() {
+  const sel = $("dashTrendMember");
+  const box = $("dashboardTrendBox");
+  if (!sel || !box) return;
+  const targetId = Number(sel.value) || selected;
+  const m = members.find((x) => x.id === targetId) || members[0];
+  if (!m) return;
+  box.innerHTML = renderPersonalTrendHtml(m);
+}
 function openMemberFromDash(id) {
   selected = id;
   switchPage("members");
@@ -3582,7 +3608,7 @@ function submitAddMember(e) {
 }
 
 function setupSelects() {
-  ["bikeMember", "assessMember", "rewardMemberSelect", "vitalMember"].forEach((id) => {
+  ["bikeMember", "assessMember", "rewardMemberSelect", "vitalMember", "dashTrendMember"].forEach((id) => {
     const el = $(id);
     if (!el) return;
     el.innerHTML = members.map((m) => `<option value="${m.id}">${m.name}（${m.tag}）</option>`).join("");
