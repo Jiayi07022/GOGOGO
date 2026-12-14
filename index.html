@@ -548,6 +548,10 @@ html[data-a11y="monochrome"] .notice {
 
 /* Animated Scenery Stage */
 .scenery-stage {
+  --bike-frame: #EA580C;
+  --bike-vest: #F97316;
+  --bike-scarf: #FDE047;
+  --bike-scarf-stroke: #D97706;
   position: relative;
   height: 185px;
   border-radius: 16px;
@@ -555,6 +559,18 @@ html[data-a11y="monochrome"] .notice {
   border: 3px solid var(--orange);
   margin: 0.4rem 0 0.65rem;
   background: #BAE6FD;
+}
+.scenery-stage[data-route="coast"] {
+  --bike-frame: #0284C7;
+  --bike-vest: #0EA5E9;
+  --bike-scarf: #FB923C;
+  --bike-scarf-stroke: #C2410C;
+}
+.scenery-stage[data-route="animals"] {
+  --bike-frame: #15803D;
+  --bike-vest: #22C55E;
+  --bike-scarf: #FDE047;
+  --bike-scarf-stroke: #CA8A04;
 }
 .scenery-svg {
   width: 100%;
@@ -2037,7 +2053,7 @@ body.bike-fullscreen .fs-icon-bar {
                   <line x1="11" y1="100" x2="61" y2="100" stroke="#E7E5E4" stroke-width="1.8"/>
                   <line x1="18" y1="82" x2="54" y2="118" stroke="#E7E5E4" stroke-width="1.8"/>
                   <line x1="54" y1="82" x2="18" y2="118" stroke="#E7E5E4" stroke-width="1.8"/>
-                  <circle cx="36" cy="100" r="5" fill="#EA580C"/>
+                  <circle cx="36" cy="100" r="5" style="fill:var(--bike-frame)"/>
                 </g>
                 <!-- Back Mudguard -->
                 <path d="M12 86 A28 28 0 0 1 56 78" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
@@ -2050,7 +2066,7 @@ body.bike-fullscreen .fs-icon-bar {
                   <line x1="111" y1="100" x2="161" y2="100" stroke="#E7E5E4" stroke-width="1.8"/>
                   <line x1="118" y1="82" x2="154" y2="118" stroke="#E7E5E4" stroke-width="1.8"/>
                   <line x1="154" y1="82" x2="118" y2="118" stroke="#E7E5E4" stroke-width="1.8"/>
-                  <circle cx="136" cy="100" r="5" fill="#EA580C"/>
+                  <circle cx="136" cy="100" r="5" style="fill:var(--bike-frame)"/>
                 </g>
                 <!-- Front Mudguard -->
                 <path d="M114 78 A28 28 0 0 1 158 86" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
@@ -2064,7 +2080,7 @@ body.bike-fullscreen .fs-icon-bar {
                 </g>
 
                 <!-- Retro Cruiser Bike Frame -->
-                <path d="M36 100 L66 64 L82 98 L36 100 M66 64 Q92 94 118 58 L136 100 M118 58 L112 42 Q108 38 100 40" fill="none" stroke="#EA580C" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M36 100 L66 64 L82 98 L36 100 M66 64 Q92 94 118 58 L136 100 M118 58 L112 42 Q108 38 100 40" fill="none" style="stroke:var(--bike-frame)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
                 <!-- Rear Rack -->
                 <path d="M18 70 H54 M26 70 L36 100" fill="none" stroke="#78716C" stroke-width="3" stroke-linecap="round"/>
                 <!-- Cozy Saddle -->
@@ -2073,7 +2089,7 @@ body.bike-fullscreen .fs-icon-bar {
                 <!-- Woven Rattan Basket with Cute Flowers -->
                 <g transform="translate(120, 44)">
                   <circle cx="8" cy="0" r="5" fill="#FDA4AF"/><circle cx="8" cy="0" r="2" fill="#FEF08A"/>
-                  <circle cx="17" cy="-2" r="5" fill="#FDE047"/><circle cx="17" cy="-2" r="2" fill="#EA580C"/>
+                  <circle cx="17" cy="-2" r="5" fill="#FDE047"/><circle cx="17" cy="-2" r="2" style="fill:var(--bike-frame)"/>
                   <circle cx="24" cy="2" r="4.5" fill="#FFFFFF"/><circle cx="24" cy="2" r="1.8" fill="#F59E0B"/>
                   <path d="M2 2 H28 L24 20 H6 Z" fill="#F5D098" stroke="#9C7A5B" stroke-width="2"/>
                   <line x1="4" y1="8" x2="26" y2="8" stroke="#C49A6C" stroke-width="1.5"/>
@@ -2081,18 +2097,18 @@ body.bike-fullscreen .fs-icon-bar {
                 </g>
 
                 <!-- Chainring Hub -->
-                <circle cx="82" cy="98" r="8" fill="#FFFBEB" stroke="#EA580C" stroke-width="3"/>
+                <circle cx="82" cy="98" r="8" fill="#FFFBEB" style="stroke:var(--bike-frame)" stroke-width="3"/>
 
                 <!-- Cute Active Senior Rider Upper Body -->
                 <g class="rider-bob">
                   <!-- Fluttering Cheerful Scarf -->
                   <g class="scarf-flutter">
-                    <path d="M72 34 Q54 32 42 40 Q54 44 68 41 Z" fill="#FDE047" stroke="#D97706" stroke-width="1.5"/>
+                    <path d="M72 34 Q54 32 42 40 Q54 44 68 41 Z" style="fill:var(--bike-scarf);stroke:var(--bike-scarf-stroke)" stroke-width="1.5"/>
                   </g>
 
-                  <!-- Cozy White Shirt + Orange Vest -->
-                  <path d="M58 62 C58 42 66 32 78 32 C86 32 88 44 82 62 Z" fill="#FFFFFF" stroke="#EA580C" stroke-width="2.2"/>
-                  <path d="M60 62 C60 44 67 34 77 34 L74 62 Z" fill="#F97316"/>
+                  <!-- Cozy White Shirt + Route-Themed Vest -->
+                  <path d="M58 62 C58 42 66 32 78 32 C86 32 88 44 82 62 Z" fill="#FFFFFF" style="stroke:var(--bike-frame)" stroke-width="2.2"/>
+                  <path d="M60 62 C60 44 67 34 77 34 L74 62 Z" style="fill:var(--bike-vest)"/>
 
                   <!-- Arm reaching curved handlebar -->
                   <path d="M76 38 Q92 46 104 42" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round"/>
@@ -2108,16 +2124,16 @@ body.bike-fullscreen .fs-icon-bar {
                   <path d="M84 16 Q87 13 90 16" fill="none" stroke="#292524" stroke-width="2" stroke-linecap="round"/>
                   <ellipse cx="85" cy="21.5" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.8"/>
                   <path d="M85 23 Q89 26.5 93 22.5" fill="none" stroke="#B83B0A" stroke-width="2" stroke-linecap="round"/>
-                  <!-- Stylish Cream & Orange Sun Cap -->
-                  <path d="M68 12 A15 11 0 0 1 95 11 Z" fill="#FFFFFF" stroke="#EA580C" stroke-width="2.2"/>
-                  <path d="M90 11 L104 13" stroke="#EA580C" stroke-width="3.5" stroke-linecap="round"/>
+                  <!-- Stylish Cream & Route-Themed Sun Cap -->
+                  <path d="M68 12 A15 11 0 0 1 95 11 Z" fill="#FFFFFF" style="stroke:var(--bike-frame)" stroke-width="2.2"/>
+                  <path d="M90 11 L104 13" style="stroke:var(--bike-frame)" stroke-width="3.5" stroke-linecap="round"/>
                 </g>
 
                 <!-- Front Crank, Front Leg & Foot (Glued directly on Front Pedal!) -->
                 <line id="crankFront" x1="82" y1="98" x2="94" y2="104" stroke="#78716C" stroke-width="3.8" stroke-linecap="round"/>
                 <path id="legFrontPath" d="M64 63 L90 79 L94 104" fill="none" stroke="#475569" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
                 <g id="footFront" transform="translate(94, 104)">
-                  <ellipse cx="4" cy="-3" rx="8" ry="4.4" fill="#FFFFFF" stroke="#EA580C" stroke-width="2.2"/>
+                  <ellipse cx="4" cy="-3" rx="8" ry="4.4" fill="#FFFFFF" style="stroke:var(--bike-frame)" stroke-width="2.2"/>
                   <line x1="-6" y1="1.5" x2="9" y2="1.5" stroke="#1C1917" stroke-width="4.2" stroke-linecap="round"/>
                 </g>
               </g>
@@ -2702,6 +2718,7 @@ function setA11yMode(mode) {
 /* Route Switcher (Mountain / Coast / Animals) & Sound Toggle */
 function setRoute(route) {
   currentRoute = route;
+  $("sceneryStage").setAttribute("data-route", route);
   $("sceneMountain").style.display = route === "mountain" ? "block" : "none";
   $("sceneCoast").style.display = route === "coast" ? "block" : "none";
   $("sceneAnimals").style.display = route === "animals" ? "block" : "none";
