@@ -2784,7 +2784,7 @@ body.bike-fullscreen .slow-toast-bubble {
               <strong style="font-size:0.95rem">血壓／生命徵象紀錄</strong>
               <select id="vitalHistoryFilter" onchange="renderVitals()" aria-label="篩選生命徵象紀錄長輩" style="width:auto;min-width:170px;padding:0.35rem 0.6rem;font-size:0.88rem"></select>
             </div>
-            <div class="sub" style="margin-bottom:0.45rem">正常範圍：血壓 90–140 / 60–90 mmHg、心跳 60–100 次/分、血氧 95–100%（超出範圍或輸入錯誤將由右下角小天使即時提醒）</div>
+            <div class="sub" style="margin-bottom:0.45rem">正常範圍：血壓 90–140 / 60–90 mmHg、心跳 60–100 次/分、血氧 95–100%（超出範圍或輸入錯誤將以彈窗即時提醒）</div>
             <div id="vitalHistory" style="max-height:220px;overflow-y:auto"></div>
           </div>
         </div>
@@ -2868,6 +2868,20 @@ body.bike-fullscreen .slow-toast-bubble {
   <button data-page="bike" onclick="switchPage('bike')">🚴<br>運動</button>
   <button data-page="rewards" onclick="switchPage('rewards')">✦<br>健康幣</button>
   <button data-page="assessment" onclick="switchPage('assessment')">▤<br>評估</button>
+</div>
+
+<!-- Vital Sign Error / Abnormal Popup Modal -->
+<div class="modal-overlay" id="vitalAlertModal" hidden onclick="if(event.target===this)closeVitalAlertModal()">
+  <div class="modal-box" role="alertdialog" aria-modal="true" aria-labelledby="vitalAlertModalTitle" style="max-width:460px;border:3px solid var(--red)">
+    <div class="modal-head">
+      <h2 id="vitalAlertModalTitle" style="color:var(--red);margin:0">⚠️ 數值提醒</h2>
+      <button class="soft" style="padding:0.35rem 0.7rem" onclick="closeVitalAlertModal()" aria-label="關閉">✕</button>
+    </div>
+    <div id="vitalAlertModalBody" style="font-size:1rem;line-height:1.65;color:var(--ink);margin:0.75rem 0 1.1rem"></div>
+    <div style="display:flex;justify-content:flex-end">
+      <button class="primary" style="background:var(--red);border-color:var(--red)" onclick="closeVitalAlertModal()">我知道了，回去確認</button>
+    </div>
+  </div>
 </div>
 
 <!-- Add Senior Modal -->
@@ -4956,7 +4970,22 @@ function angelAlertMessage(htmlMsg, isError) {
   if (!isError) spawnAngelHeart();
 }
 
-/* Vital Signs (Pre / Post Exercise) with Anti-Garbage Validation & Angel Alerts */
+function showVitalAlertModal(title, htmlMsg) {
+  const modal = $("vitalAlertModal");
+  const titleEl = $("vitalAlertModalTitle");
+  const bodyEl = $("vitalAlertModalBody");
+  if (!modal || !titleEl || !bodyEl) return;
+  titleEl.textContent = title;
+  bodyEl.innerHTML = htmlMsg;
+  modal.hidden = false;
+}
+
+function closeVitalAlertModal() {
+  const modal = $("vitalAlertModal");
+  if (modal) modal.hidden = true;
+}
+
+/* Vital Signs (Pre / Post Exercise) with Anti-Garbage Validation & Popup Alerts */
 function saveVitalSign() {
   const m = members.find((x) => x.id === Number($("vitalMember").value));
   if (!m) return;
@@ -4975,9 +5004,11 @@ function saveVitalSign() {
   if (!Number.isFinite(spo2) || spo2 < 70 || spo2 > 100) invalidErrors.push("血氧需在 70–100% 之間");
 
   if (invalidErrors.length > 0) {
-    angelAlertMessage(
-      `❌ <b>輸入數值有誤，未儲存！</b><br>${invalidErrors.join("；")}。<br>請重新確認數值喔！`,
-      true
+    showVitalAlertModal(
+      "❌ 輸入數值有誤，未儲存！",
+      `<ul style="margin:0.35rem 0 0.65rem;padding-left:1.25rem;color:var(--red);font-weight:800">${invalidErrors
+        .map((err) => `<li>${err}</li>`)
+        .join("")}</ul><div>請重新檢查輸入數值後再儲存喔！</div>`
     );
     return;
   }
@@ -5017,9 +5048,13 @@ function saveVitalSign() {
   refreshAngelTips();
 
   if (abnormal) {
-    angelAlertMessage(
-      `🚨 <b>生命徵象異常提醒！</b><br><b>${m.name}</b>（${stage}）：${reasons.join("、")}。<br>請由護理師現場確認安全再決定是否運動喔！`,
-      true
+    showVitalAlertModal(
+      "🚨 生命徵象異常提醒！",
+      `<div><b>${m.name}</b>（${stage}）已儲存紀錄，但偵測到以下異常：</div>
+       <ul style="margin:0.45rem 0 0.65rem;padding-left:1.25rem;color:var(--red);font-weight:800">${reasons
+         .map((r) => `<li>${r}</li>`)
+         .join("")}</ul>
+       <div>請由護理師現場確認安全，再決定是否進行運動喔！</div>`
     );
   } else {
     angelAlertMessage(
