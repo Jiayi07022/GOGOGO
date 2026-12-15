@@ -1585,6 +1585,111 @@ body.bike-fullscreen .angel-assistant {
   .angel-avatar-btn { width: 60px; height: 120px; }
 }
 
+/* Soft Macaron Toast Notification & NFC Tap Card Overlay */
+.app-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translate(-50%, -18px);
+  z-index: 300;
+  background: var(--white);
+  color: var(--ink);
+  border: 2.5px solid var(--orange);
+  border-radius: 999px;
+  padding: 0.65rem 1.25rem;
+  font-size: 0.94rem;
+  font-weight: 800;
+  box-shadow: 0 12px 28px rgba(59, 51, 46, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  max-width: 92vw;
+  text-align: center;
+}
+.app-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.app-toast.toast-success {
+  border-color: var(--green);
+  background: var(--green-bg);
+  color: var(--green);
+}
+.app-toast.toast-warn {
+  border-color: var(--yellow);
+  background: var(--yellow-bg);
+  color: var(--yellow);
+}
+.app-toast.toast-error {
+  border-color: var(--red);
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.nfc-tap-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 280;
+  background: rgba(59, 51, 46, 0.36);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.nfc-tap-overlay[hidden] {
+  display: none;
+}
+.nfc-tap-card {
+  background: var(--white);
+  border: 3px solid var(--orange);
+  border-radius: 24px;
+  padding: 1.6rem 2rem;
+  text-align: center;
+  min-width: 280px;
+  max-width: 360px;
+  box-shadow: 0 22px 48px rgba(59, 51, 46, 0.24);
+  animation: nfcCardPop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.nfc-ripple-wrap {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 0.85rem;
+  display: grid;
+  place-items: center;
+}
+.nfc-ripple-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--orange);
+  animation: nfcRipple 1.15s ease-out infinite;
+}
+.nfc-ripple-ring.r2 {
+  animation-delay: 0.45s;
+}
+.nfc-icon-core {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  position: relative;
+  z-index: 2;
+}
+@keyframes nfcRipple {
+  0% { transform: scale(0.75); opacity: 0.9; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+@keyframes nfcCardPop {
+  from { opacity: 0; transform: scale(0.86) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
 /* Global Party Popper & Falling Ribbons Overlay */
 .global-confetti-overlay {
   position: fixed;
@@ -2844,6 +2949,35 @@ body.bike-fullscreen .slow-toast-bubble {
 <!-- Global Party Popper & Ribbons Overlay -->
 <div class="global-confetti-overlay" id="globalConfetti" aria-hidden="true"></div>
 
+<!-- Soft Macaron Toast Notification -->
+<div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
+
+<!-- Styled App Confirm Modal (Replaces Native confirm()) -->
+<div class="modal-overlay" id="appConfirmModal" hidden onclick="if(event.target===this)closeAppConfirm(false)">
+  <div class="modal-box" style="max-width:440px;text-align:center" role="dialog" aria-modal="true" aria-labelledby="appConfirmTitle">
+    <h2 id="appConfirmTitle" style="margin:0 0 0.55rem;font-size:1.25rem">請確認操作</h2>
+    <p id="appConfirmMessage" style="margin:0 0 1rem;white-space:pre-line;font-weight:700;color:var(--ink)"></p>
+    <div class="actions" style="justify-content:center">
+      <button type="button" class="soft" onclick="closeAppConfirm(false)">取消</button>
+      <button type="button" class="primary" id="appConfirmOkBtn" onclick="closeAppConfirm(true)">確定</button>
+    </div>
+  </div>
+</div>
+
+<!-- NFC Tap Animated Card Overlay -->
+<div class="nfc-tap-overlay" id="nfcTapOverlay" hidden role="status" aria-live="polite">
+  <div class="nfc-tap-card">
+    <div class="nfc-ripple-wrap" aria-hidden="true">
+      <span class="nfc-ripple-ring"></span>
+      <span class="nfc-ripple-ring r2"></span>
+      <div class="nfc-icon-core">📡</div>
+    </div>
+    <div style="font-size:0.9rem;font-weight:900;color:var(--orange-dark);letter-spacing:0.04em">嘀！NFC 感應成功</div>
+    <h2 id="nfcTapName" style="margin:0.3rem 0 0.2rem;font-size:1.45rem;color:var(--ink)">歡迎 王阿姨</h2>
+    <div id="nfcTapSub" class="sub" style="font-weight:800">NFC-001・正在帶入運動畫面...</div>
+  </div>
+</div>
+
 <!-- Floating Pikmin Care Assistant -->
 <div class="angel-assistant" id="angelAssistant" aria-live="polite">
   <div class="angel-bubble" id="angelBubble">
@@ -3072,12 +3206,66 @@ function hydrateAppState() {
   }
 }
 
-function resetDemoData() {
-  if (!confirm("確定要將所有長輩資料、音樂連結與紀錄還原為預設模擬資料嗎？")) return;
+let appToastTimer = null;
+let appConfirmCallback = null;
+
+function showToast(message, type) {
+  const el = $("appToast");
+  if (!el) return;
+  el.textContent = message;
+  el.className = "app-toast" + (type ? ` toast-${type}` : "");
+  void el.offsetWidth;
+  el.classList.add("show");
+  if (appToastTimer) clearTimeout(appToastTimer);
+  appToastTimer = setTimeout(() => {
+    el.classList.remove("show");
+  }, 3000);
+}
+
+function showAppConfirm({ title, message, confirmText, isDanger, onConfirm }) {
+  $("appConfirmTitle").textContent = title || "請確認操作";
+  $("appConfirmMessage").textContent = message || "";
+  const okBtn = $("appConfirmOkBtn");
+  okBtn.textContent = confirmText || "確定";
+  okBtn.className = isDanger ? "danger" : "primary";
+  appConfirmCallback = onConfirm || null;
+  $("appConfirmModal").hidden = false;
+}
+
+function closeAppConfirm(confirmed) {
+  $("appConfirmModal").hidden = true;
+  const cb = appConfirmCallback;
+  appConfirmCallback = null;
+  if (confirmed && typeof cb === "function") cb();
+}
+
+function showNfcTapOverlay(m, prevPaused, onDone) {
+  $("nfcTapName").textContent = `歡迎 ${m.name}`;
+  $("nfcTapSub").textContent = `${m.tag}${prevPaused ? "・前一位長輩已自動暫停" : ""}・正在帶入運動畫面...`;
+  $("nfcTapOverlay").hidden = false;
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    playWarmTone(880, 0, 0.16, 0.11);
+    playWarmTone(1174.66, 0.1, 0.24, 0.12);
   } catch (err) {}
-  location.reload();
+  setTimeout(() => {
+    $("nfcTapOverlay").hidden = true;
+    if (typeof onDone === "function") onDone();
+  }, 1150);
+}
+
+function resetDemoData() {
+  showAppConfirm({
+    title: "↺ 重置預設模擬資料",
+    message: "確定要將所有長輩資料、音樂連結與紀錄還原為預設模擬資料嗎？",
+    confirmText: "確定重置",
+    isDanger: true,
+    onConfirm: () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {}
+      location.reload();
+    }
+  });
 }
 
 hydrateAppState();
@@ -3260,7 +3448,7 @@ async function toggleVoiceRecording(memberId) {
   }
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    alert("此瀏覽器不支援麥克風錄音，請改用「📂 上傳語音檔」功能！");
+    showToast("此瀏覽器不支援麥克風錄音，請改用「📂 上傳語音檔」功能！", "warn");
     return;
   }
 
@@ -3279,7 +3467,7 @@ async function toggleVoiceRecording(memberId) {
       if (recordedChunks.length > 0) {
         const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/webm" });
         m.humanVoiceUrl = URL.createObjectURL(blob);
-        alert(`已成功錄製並套用「${m.name}」的真人鼓勵語音！`);
+        showToast(`🎙️ 已成功錄製並套用「${m.name}」的真人鼓勵語音！`, "success");
       }
       renderMembers();
     };
@@ -3294,7 +3482,7 @@ async function toggleVoiceRecording(memberId) {
     if (st) st.textContent = "🔴 錄音中... 請對著麥克風說鼓勵長輩的話（說完按停止）";
   } catch (err) {
     isRecordingVoice = false;
-    alert("無法存取麥克風（請確認瀏覽器已允許麥克風權限），或改用「📂 上傳語音檔」。");
+    showToast("無法存取麥克風（請確認權限），或改用「📂 上傳語音檔」。", "warn");
   }
 }
 
@@ -3304,7 +3492,7 @@ function uploadHumanVoice(memberId, inputEl) {
   const m = members.find((x) => x.id === memberId);
   if (!m) return;
   m.humanVoiceUrl = URL.createObjectURL(file);
-  alert(`已上傳並套用「${m.name}」的真人語音檔：${file.name}`);
+  showToast(`📂 已套用「${m.name}」的真人語音檔：${file.name}`, "success");
   renderMembers();
 }
 
@@ -3312,7 +3500,7 @@ function playHumanVoice(memberId) {
   const m = members.find((x) => x.id === memberId);
   if (!m || !m.humanVoiceUrl) return;
   const audio = new Audio(m.humanVoiceUrl);
-  audio.play().catch(() => alert("無法播放語音檔，請重新錄製或上傳。"));
+  audio.play().catch(() => showToast("無法播放語音檔，請重新錄製或上傳。", "error"));
 }
 
 function clearHumanVoice(memberId) {
@@ -4000,7 +4188,7 @@ function copyFamilyCardText() {
   if (!familyCardPlainText) return;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(familyCardPlainText).then(
-      () => alert("已複製家屬分享文字，可直接貼到 LINE 群組傳給家屬！"),
+      () => showToast("📋 已複製家屬分享文字，可直接貼到 LINE 群組！", "success"),
       () => prompt("請複製以下文字傳給家屬：", familyCardPlainText)
     );
   } else {
@@ -4098,7 +4286,7 @@ function saveMember(id) {
   m.musicUrl = $("musicUrlEdit").value.trim();
   m.goal = Math.max(1, Number($("goalEdit").value) || 1);
   persistAppState();
-  alert("已儲存長輩個人化資料（已自動保存於瀏覽器，重整不會遺失）！");
+  showToast(`✓ 已儲存「${m.name}」的個人化資料與音樂連結！`, "success");
   renderMembers();
   renderDashboard();
 }
@@ -4122,8 +4310,10 @@ function simulateNFC(id) {
   const m = members.find((x) => x.id === id);
   setupSelects();
   $("bikeMember").value = id;
-  alert(`模擬 NFC 感應成功：${m.name}（${m.tag}）${prevId !== id ? "\n（前一位長輩已自動暫停）" : ""}`);
-  switchPage("bike");
+  showNfcTapOverlay(m, prevId !== id, () => {
+    switchPage("bike");
+    showToast(`📡 已帶入 ${m.name}（${m.tag}）的運動畫面`, "success");
+  });
 }
 
 function addMember() {
@@ -4243,38 +4433,48 @@ function selectBikeMember() {
 function startRide() {
   const m = members.find((x) => x.id === selected);
   if (!m) return;
+  const doStart = () => {
+    m.status = "green";
+    m.speed = Math.max(8, m.speed || 0);
+
+    $("speed").textContent = m.speed;
+    $("bikeCoins").textContent = m.coins;
+    $("sceneCoinHud").textContent = `🪙 ${m.coins} 枚`;
+
+    const pill = $("bikeStatusPill");
+    pill.className = "status s-green";
+    pill.innerHTML = `<i class="dot"></i>${statusText.green}`;
+
+    const enc = $("encourage");
+    enc.classList.remove("is-slow", "is-red");
+    enc.textContent = `🚴 ${m.name}，開始運動囉！慢慢踩、享受沿路風景吧！`;
+    speakEncourage(`${m.name}，開始運動囉！慢慢踩，加油喔！`, true);
+    $("slowBubble").classList.remove("show");
+
+    updateCoinProgressUI(m, 0);
+    updateSceneMotion();
+    showCareTip("warmup");
+    startInPageMusic(false);
+    renderDashboard();
+  };
+
   if (m.status === "red") {
-    const ok = confirm(`「${m.name}」目前為紅燈（需要協助）狀態。\n確定已由工作人員現場確認安全，要重新開始運動嗎？`);
-    if (!ok) return;
+    showAppConfirm({
+      title: "🚨 紅燈安全確認",
+      message: `「${m.name}」目前為紅燈（需要協助）狀態。\n確定已由工作人員現場確認安全，要重新開始運動嗎？`,
+      confirmText: "已確認安全，開始運動",
+      isDanger: false,
+      onConfirm: doStart
+    });
+    return;
   }
-  m.status = "green";
-  m.speed = Math.max(8, m.speed || 0);
-
-  $("speed").textContent = m.speed;
-  $("bikeCoins").textContent = m.coins;
-  $("sceneCoinHud").textContent = `🪙 ${m.coins} 枚`;
-
-  const pill = $("bikeStatusPill");
-  pill.className = "status s-green";
-  pill.innerHTML = `<i class="dot"></i>${statusText.green}`;
-
-  const enc = $("encourage");
-  enc.classList.remove("is-slow", "is-red");
-  enc.textContent = `🚴 ${m.name}，開始運動囉！慢慢踩、享受沿路風景吧！`;
-  speakEncourage(`${m.name}，開始運動囉！慢慢踩，加油喔！`, true);
-  $("slowBubble").classList.remove("show");
-
-  updateCoinProgressUI(m, 0);
-  updateSceneMotion();
-  showCareTip("warmup");
-  startInPageMusic(false);
-  renderDashboard();
+  doStart();
 }
 
 function simulateRide() {
   const m = members.find((x) => x.id === selected);
   if (m.status === "red") {
-    alert("目前為紅燈狀態，請先由工作人員確認安全，不建議繼續模擬運動。");
+    showToast("🚨 目前為紅燈狀態，請先點「▶ 開始」並由工作人員確認安全。", "error");
     return;
   }
   m.status = "green";
@@ -4449,7 +4649,7 @@ function reportDiscomfort() {
   stopInPageMusic(false);
   updateSceneMotion();
   renderDashboard();
-  alert(`已模擬送出不適提醒：${m.name}（${m.tag}）。請工作人員立即到場確認。`);
+  showToast(`🚨 已送出不適提醒：${m.name}（${m.tag}），請工作人員立即前往確認！`, "error");
 }
 
 /* Smooth 1-Second Exercise Timer on Bike Page */
@@ -4561,9 +4761,26 @@ function redeem(itemId) {
   if (!m || !item) return;
 
   if (m.coins < item.cost) {
-    alert("健康幣不足，繼續慢慢累積也很棒！");
+    showToast("🪙 健康幣還差一點點，繼續慢慢累積也很棒喔！", "warn");
     return;
   }
+
+  const completeRedeem = () => {
+    m.coins -= item.cost;
+    redeemed++;
+    history.unshift(`${m.name} 兌換 ${item.name}（${item.packStyle}），使用 ${item.cost} 枚健康幣`);
+    persistAppState();
+    renderRewards();
+    renderDashboard();
+
+    if (item.id === "snack") {
+      $("swallowModalSub").textContent = `${m.name}已成功兌換「${item.name}」，請工作人員協助留意進食安全喔！`;
+      $("swallowRemindModal").hidden = false;
+      spawnAngelHeart();
+    } else {
+      showToast(`🎁 「${m.name}」成功兌換【${item.name}】！`, "success");
+    }
+  };
 
   const allergies = m.allergies || [];
   const matched = allergies.filter((a) =>
@@ -4571,25 +4788,21 @@ function redeem(itemId) {
   );
 
   if (matched.length > 0) {
-    const safeOk = confirm(
-      `⚠️ 過敏防誤食雙重確認！\n\n「${m.name}」對【${matched.join("、")}】過敏！\n您確定已改選無「${matched.join("、")}」成分的安全包裝點心，才要兌換嗎？`
-    );
-    if (!safeOk) return;
+    showAppConfirm({
+      title: "⚠️ 過敏防誤食雙重確認",
+      message: `「${m.name}」對【${matched.join("、")}】過敏！\n您確定已改選無「${matched.join("、")}」成分的安全包裝點心，才要兌換嗎？`,
+      confirmText: "已確認無過敏原，兌換",
+      isDanger: true,
+      onConfirm: completeRedeem
+    });
   } else {
-    if (!confirm(`確定使用 ${item.cost} 枚健康幣兌換「${item.name}」？\n（包裝樣式：${item.packStyle}）`)) return;
-  }
-
-  m.coins -= item.cost;
-  redeemed++;
-  history.unshift(`${m.name} 兌換 ${item.name}（${item.packStyle}），使用 ${item.cost} 枚健康幣`);
-  persistAppState();
-  renderRewards();
-  renderDashboard();
-
-  if (item.id === "snack") {
-    $("swallowModalSub").textContent = `${m.name}已成功兌換「${item.name}」，請工作人員協助留意進食安全喔！`;
-    $("swallowRemindModal").hidden = false;
-    spawnAngelHeart();
+    showAppConfirm({
+      title: `🎁 確認兌換「${item.name}」`,
+      message: `確定使用 ${item.cost} 枚健康幣為「${m.name}」兌換？\n（包裝樣式：${item.packStyle}）`,
+      confirmText: `確認兌換（-${item.cost} 枚）`,
+      isDanger: false,
+      onConfirm: completeRedeem
+    });
   }
 }
 
@@ -4717,7 +4930,7 @@ function saveAssessment() {
   $("assessNote").value = "";
   persistAppState();
   renderAssessments();
-  alert("評估紀錄已加入本次展示資料。");
+  showToast(`✓ 已儲存「${m.name}」的${a.role}評估紀錄！`, "success");
 }
 
 function renderAssessments() {
