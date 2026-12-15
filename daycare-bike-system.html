@@ -2126,6 +2126,7 @@ body.bike-fullscreen .slow-toast-bubble {
             <button class="route-btn active" id="route-mountain" onclick="setRoute('mountain')">⛰️ 山路</button>
             <button class="route-btn" id="route-coast" onclick="setRoute('coast')">🌊 海邊</button>
             <button class="route-btn" id="route-animals" onclick="setRoute('animals')">🐾 草原</button>
+            <button class="route-btn" id="riderSwitchBtn" onclick="randomizeRider(true)" title="隨機切換騎車人物（奶奶／爺爺）">🎲 換人物</button>
             <select class="route-btn" id="moodSelect" onchange="setMood(this.value)" aria-label="切換天氣氛圍">
               <option value="morning">☀️ 晨光</option>
               <option value="sunset">🌅 黃昏夕陽</option>
@@ -2556,18 +2557,34 @@ body.bike-fullscreen .slow-toast-bubble {
                   <path d="M76 38 Q92 46 104 42" fill="none" stroke="#FDBA74" stroke-width="3.5" stroke-linecap="round"/>
                   <circle cx="105" cy="42" r="4" fill="#FDE6C4"/>
 
-                  <!-- Cute Head & Silver Hair Bun -->
-                  <circle cx="66" cy="19" r="7.5" fill="#E7E5E4" stroke="#A8A29E" stroke-width="1.5"/>
-                  <circle cx="81" cy="18" r="14" fill="#FDE6C4" stroke="#D6A97B" stroke-width="1.4"/>
-                  <!-- Soft Silver Hair Bangs -->
-                  <path d="M68 15 Q76 4 91 10 Q84 14 75 15 Z" fill="#F5F5F4" stroke="#A8A29E" stroke-width="1.2"/>
-                  <!-- Cute Smiling Curved Eye & Rosy Cheek -->
-                  <path d="M84 16 Q87 13 90 16" fill="none" stroke="#292524" stroke-width="2" stroke-linecap="round"/>
-                  <ellipse cx="85" cy="21.5" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.8"/>
-                  <path d="M85 23 Q89 26.5 93 22.5" fill="none" stroke="#B83B0A" stroke-width="2" stroke-linecap="round"/>
-                  <!-- Stylish Cream & Route-Themed Sun Cap -->
-                  <path d="M68 12 A15 11 0 0 1 95 11 Z" fill="#FFFFFF" style="stroke:var(--bike-frame)" stroke-width="2.2"/>
-                  <path d="M90 11 L104 13" style="stroke:var(--bike-frame)" stroke-width="3.5" stroke-linecap="round"/>
+                  <!-- Rider Character 1: 元氣奶奶 (Grandma) -->
+                  <g id="riderHeadGrandma">
+                    <circle cx="66" cy="19" r="7.5" fill="#E7E5E4" stroke="#A8A29E" stroke-width="1.5"/>
+                    <circle cx="81" cy="18" r="14" fill="#FDE6C4" stroke="#D6A97B" stroke-width="1.4"/>
+                    <path d="M68 15 Q76 4 91 10 Q84 14 75 15 Z" fill="#F5F5F4" stroke="#A8A29E" stroke-width="1.2"/>
+                    <path d="M84 16 Q87 13 90 16" fill="none" stroke="#292524" stroke-width="2" stroke-linecap="round"/>
+                    <ellipse cx="85" cy="21.5" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.8"/>
+                    <path d="M85 23 Q89 26.5 93 22.5" fill="none" stroke="#B83B0A" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M68 12 A15 11 0 0 1 95 11 Z" fill="#FFFFFF" style="stroke:var(--bike-frame)" stroke-width="2.2"/>
+                    <path d="M90 11 L104 13" style="stroke:var(--bike-frame)" stroke-width="3.5" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Rider Character 2: 帥氣爺爺 (Grandpa with Glasses & Mustache) -->
+                  <g id="riderHeadGrandpa" style="display:none">
+                    <circle cx="81" cy="18" r="14" fill="#FADCB6" stroke="#C99B6B" stroke-width="1.4"/>
+                    <!-- Tidy Short Silver Side Hair -->
+                    <path d="M67 16 C67 11 72 8 78 9 L75 17 Z" fill="#E7E5E4" stroke="#A8A29E" stroke-width="1.2"/>
+                    <!-- Cute Round Glasses -->
+                    <circle cx="87" cy="16.5" r="4.2" fill="rgba(255,255,255,0.55)" stroke="#44403C" stroke-width="1.8"/>
+                    <line x1="82.5" y1="16.5" x2="73" y2="15.5" stroke="#44403C" stroke-width="1.5"/>
+                    <circle cx="88" cy="16.5" r="1.4" fill="#1C1917"/>
+                    <!-- Friendly White Mustache & Warm Smile -->
+                    <path d="M82 22.5 Q87 19.5 94 22.5 Q89 24.5 82 22.5 Z" fill="#F5F5F4" stroke="#A8A29E" stroke-width="1.1"/>
+                    <path d="M84 25 Q88.5 27.5 92.5 24.5" fill="none" stroke="#9A3412" stroke-width="1.8" stroke-linecap="round"/>
+                    <!-- Sporty Sun Cap -->
+                    <path d="M67 13 A15 11 0 0 1 95 11 Z" style="fill:var(--bike-frame)" stroke="#FFFFFF" stroke-width="2"/>
+                    <path d="M90 11 L106 12.5" style="stroke:var(--bike-frame)" stroke-width="4" stroke-linecap="round"/>
+                  </g>
                 </g>
 
                 <!-- Front Crank, Front Leg & Foot (Glued directly on Front Pedal!) -->
@@ -4400,6 +4417,26 @@ function setupSelects() {
   }
 }
 
+let currentRiderCharacter = "grandma";
+
+function applyRiderCharacter(type) {
+  currentRiderCharacter = type;
+  const gm = $("riderHeadGrandma");
+  const gp = $("riderHeadGrandpa");
+  if (gm) gm.style.display = type === "grandma" ? "block" : "none";
+  if (gp) gp.style.display = type === "grandpa" ? "block" : "none";
+}
+
+function randomizeRider(forceSwap) {
+  const next = forceSwap
+    ? currentRiderCharacter === "grandma" ? "grandpa" : "grandma"
+    : Math.random() < 0.5 ? "grandma" : "grandpa";
+  applyRiderCharacter(next);
+  if (forceSwap) {
+    showToast(next === "grandpa" ? "👴 已切換騎車人物：帥氣爺爺！" : "👵 已切換騎車人物：元氣奶奶！", "success");
+  }
+}
+
 /* Bike Interactions */
 function selectBikeMember() {
   const nextId = Number($("bikeMember").value);
@@ -4411,6 +4448,7 @@ function selectBikeMember() {
   const m = members.find((x) => x.id === selected);
   if (!m) return;
 
+  randomizeRider(false);
   $("bikeGreeting").textContent = `${m.name}，今天一起來運動！`;
   updateMusicChipUI();
   $("speed").textContent = m.speed;
@@ -4463,6 +4501,7 @@ function startRide() {
     $("slowBubble").classList.remove("show");
 
     updateCoinProgressUI(m, 0);
+    randomizeRider(false);
     updateSceneMotion();
     showCareTip("warmup");
     startInPageMusic(false);
