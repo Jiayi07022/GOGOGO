@@ -2703,7 +2703,7 @@ body.bike-fullscreen .slow-toast-bubble {
         <div class="card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem">
             <h2 style="margin:0">健康幣紀錄</h2>
-            <select id="coinHistoryFilter" onchange="renderCoinHistory()" aria-label="篩選健康幣紀錄長輩" style="border:2px solid var(--orange-border);border-radius:10px;padding:0.35rem 0.6rem;background:var(--white);color:var(--ink);font-size:0.86rem;font-weight:800"></select>
+            <select id="coinHistoryFilter" onchange="onCoinHistoryFilterChange()" aria-label="篩選健康幣紀錄長輩" style="border:2px solid var(--orange-border);border-radius:10px;padding:0.35rem 0.6rem;background:var(--white);color:var(--ink);font-size:0.86rem;font-weight:800"></select>
           </div>
           <div id="coinHistory" style="max-height:420px;overflow-y:auto"><p class="muted">尚無操作紀錄。</p></div>
         </div>
@@ -4700,7 +4700,25 @@ setInterval(() => {
 /* Rewards */
 function changeRewardMember() {
   selected = Number($("rewardMemberSelect").value);
+  const histSel = $("coinHistoryFilter");
+  if (histSel && histSel.value !== "all") {
+    histSel.value = String(selected);
+  }
   renderRewards();
+}
+
+function onCoinHistoryFilterChange() {
+  const histSel = $("coinHistoryFilter");
+  if (!histSel) return;
+  if (histSel.value !== "all") {
+    const nextId = Number(histSel.value);
+    if (nextId && nextId !== selected) {
+      selected = nextId;
+      renderRewards();
+      return;
+    }
+  }
+  renderCoinHistory();
 }
 
 function pushCoinHistory(member, text) {
