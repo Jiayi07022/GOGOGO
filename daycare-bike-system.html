@@ -4859,8 +4859,36 @@ function pedalAnimLoop(ts) {
 let angelTips = [];
 let angelTipIndex = 0;
 
+function getTimeOfDayGreeting() {
+  const hr = new Date().getHours();
+  if (hr >= 5 && hr < 12) {
+    return {
+      period: "上午",
+      text: "☀️ <b>早安呀！</b>上午精神最好，記得陪長輩先暖身再慢慢開始踩踏，一起元氣滿滿出發吧！"
+    };
+  }
+  if (hr >= 12 && hr < 18) {
+    return {
+      period: "下午",
+      text: "🌤️ <b>午安～</b>下午動一動最舒服了！別忘了提醒長輩多喝溫開水，照自己的節奏慢慢來喔！"
+    };
+  }
+  return {
+    period: "晚上",
+    text: "🌙 <b>晚安～</b>照護團隊辛苦一整天了！晚間以輕鬆伸展與放鬆休息為主，祝各位長輩好眠喔！"
+  };
+}
+
 function buildAngelTips() {
   const tips = [];
+
+  // 0. Warm time-of-day greeting from Pikmin (Morning / Afternoon / Evening)
+  const greet = getTimeOfDayGreeting();
+  tips.push({
+    text: greet.text,
+    actionLabel: "去運動畫面 ↗",
+    action: () => switchPage("bike")
+  });
 
   // 1. Red alerts (highest priority)
   members
