@@ -2701,8 +2701,11 @@ body.bike-fullscreen .slow-toast-bubble {
           <div id="rewardItems" class="reward-cards-grid"></div>
         </div>
         <div class="card">
-          <h2>健康幣紀錄</h2>
-          <div id="coinHistory"><p class="muted">尚無操作紀錄。</p></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem">
+            <h2 style="margin:0">健康幣紀錄</h2>
+            <select id="coinHistoryFilter" onchange="renderCoinHistory()" aria-label="篩選健康幣紀錄長輩" style="border:2px solid var(--orange-border);border-radius:10px;padding:0.35rem 0.6rem;background:var(--white);color:var(--ink);font-size:0.86rem;font-weight:800"></select>
+          </div>
+          <div id="coinHistory" style="max-height:420px;overflow-y:auto"><p class="muted">尚無操作紀錄。</p></div>
         </div>
       </div>
     </section>
@@ -3539,7 +3542,7 @@ function triggerGoalCelebration(isDemo) {
   m.coins += bonus;
   $("bikeCoins").textContent = m.coins;
   $("sceneCoinHud").textContent = `🪙 ${m.coins} 枚`;
-  history.unshift(`${m.name} 達成每日 ${m.goal} 分鐘個人目標，獲得達標獎勵 +${bonus} 枚健康幣`);
+  pushCoinHistory(m, `${m.name} 達成每日 ${m.goal} 分鐘個人目標，獲得達標獎勵 +${bonus} 枚健康幣`);
 
   // Confetti burst
   const layer = $("confettiLayer");
@@ -4387,6 +4390,14 @@ function setupSelects() {
       members.map((m) => `<option value="${m.id}">${m.name}（${m.tag}）</option>`).join("");
     dashSel.value = prevVal;
   }
+  const histSel = $("coinHistoryFilter");
+  if (histSel) {
+    const prevHist = histSel.value || "all";
+    histSel.innerHTML =
+      `<option value="all">🌟 總覽（全部長輩）</option>` +
+      members.map((m) => `<option value="${m.id}">${m.name}（${m.tag}）</option>`).join("");
+    histSel.value = prevHist;
+  }
 }
 
 /* Bike Interactions */
@@ -4490,7 +4501,7 @@ function simulateRide() {
   }
   if (earnedCoins > 0) {
     m.coins += earnedCoins;
-    history.unshift(`${m.name} 集滿 ${LAPS_PER_COIN} 圈，叮咚獲得 ${earnedCoins} 枚健康幣`);
+    pushCoinHistory(m, `${m.name} 集滿 ${LAPS_PER_COIN} 圈，叮咚獲得 ${earnedCoins} 枚健康幣`);
     triggerCoinPop(earnedCoins);
   }
 
@@ -4692,6 +4703,48 @@ function changeRewardMember() {
   renderRewards();
 }
 
+function pushCoinHistory(member, text) {
+  const now = new Date();
+  const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  history.unshift({
+    memberId: member ? member.id : null,
+    name: member ? member.name : "",
+    text,
+    time: timeStr
+  });
+}
+
+function renderCoinHistory() {
+  const sel = $("coinHistoryFilter");
+  const container = $("coinHistory");
+  if (!container) return;
+  const filterVal = sel ? sel.value : "all";
+
+  const items = history.filter((h) => {
+    if (filterVal === "all") return true;
+    const targetId = Number(filterVal);
+    const targetMember = members.find((m) => m.id === targetId);
+    if (typeof h === "string") {
+      return targetMember ? h.includes(targetMember.name) : true;
+    }
+    return h.memberId === targetId;
+  });
+
+  container.innerHTML = items.length
+    ? items
+        .map((h) => {
+          if (typeof h === "string") {
+            return `<div style="padding:0.6rem 0;border-bottom:1.5px solid var(--line);font-size:0.9rem">${h}</div>`;
+          }
+          return `
+            <div style="padding:0.6rem 0;border-bottom:1.5px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem">
+              <div style="font-size:0.9rem">${h.text}</div>
+              <span class="sub" style="white-space:nowrap">${h.time || ""}</span>
+            </div>`;
+        })
+        .join("")
+    : '<p class="muted">此長輩目前尚無健康幣紀錄。</p>';
+}
 function renderRewards() {
   setupSelects();
   const m = members.find((x) => x.id === selected);
@@ -4750,9 +4803,7 @@ function renderRewards() {
       </div>`;
   }).join("");
 
-  $("coinHistory").innerHTML = history.length
-    ? history.map((h) => `<div style="padding:0.65rem 0;border-bottom:1.5px solid var(--line)">${h}</div>`).join("")
-    : '<p class="muted">尚無操作紀錄。</p>';
+  renderCoinHistory();
 }
 
 function redeem(itemId) {
@@ -4768,7 +4819,7 @@ function redeem(itemId) {
   const completeRedeem = () => {
     m.coins -= item.cost;
     redeemed++;
-    history.unshift(`${m.name} 兌換 ${item.name}（${item.packStyle}），使用 ${item.cost} 枚健康幣`);
+    pushCoinHistory(m, `${m.name} 兌換 ${item.name}（${item.packStyle}），使用 ${item.cost} 枚健康幣`);
     persistAppState();
     renderRewards();
     renderDashboard();
