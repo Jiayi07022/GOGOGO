@@ -3996,19 +3996,35 @@ function renderDashboard() {
     ? nonGreen
         .map(
           (m) => `
-          <div style="padding:0.75rem 0;border-bottom:1.5px solid var(--line)">
-            <span class="status s-${m.status}"><i class="dot"></i>${statusText[m.status]}</span>
-            <b style="margin-left:0.4rem">${m.name}（${m.tag}）</b>
-            <div class="sub" style="margin-top:0.35rem">
-              ${m.status === "red" ? "請立即前往確認長輩狀況，必要時啟動機構應變流程。" : "請工作人員關心長輩是否疲累或需要休息。"}
+          <div style="padding:0.75rem 0;border-bottom:1.5px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:0.65rem">
+            <div style="flex:1;min-width:0">
+              <span class="status s-${m.status}"><i class="dot"></i>${statusText[m.status]}</span>
+              <b style="margin-left:0.4rem">${m.name}（${m.tag}）</b>
+              <div class="sub" style="margin-top:0.35rem">
+                ${m.status === "red" ? "請立即前往確認長輩狀況，必要時啟動機構應變流程。" : "請工作人員關心長輩是否疲累或需要休息。"}
+              </div>
             </div>
+            <button type="button" class="success" style="padding:0.38rem 0.68rem;font-size:0.82rem;white-space:nowrap;flex-shrink:0" onclick="resolveAlert(${m.id})" title="標記此提醒已處理完成">✓ 已處理</button>
           </div>`
         )
         .join("")
-    : `<p class="muted">目前所有長輩皆正常運動，無待處理提醒。</p>`;
+    : `<p class="muted">✅ 目前所有待處理提醒皆已解決，長輩狀態平穩！</p>`;
 
   renderDashboardTrend();
   if (typeof refreshAngelTips === "function") refreshAngelTips();
+}
+
+function resolveAlert(id) {
+  const m = members.find((x) => x.id === id);
+  if (!m) return;
+  m.status = "green";
+  persistAppState();
+  renderDashboard();
+  if (selected === id && $("bike").classList.contains("active")) {
+    selectBikeMember();
+  }
+  if (typeof spawnAngelHeart === "function") spawnAngelHeart();
+  showToast(`✓ 已將「${m.name}」的提醒標記為處理完成！`, "success");
 }
 
 function renderOverallTrendHtml() {
