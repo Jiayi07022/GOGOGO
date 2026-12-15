@@ -2780,8 +2780,12 @@ body.bike-fullscreen .slow-toast-bubble {
             <button class="primary" style="margin-top:0.5rem" onclick="saveVitalSign()">💾 儲存生命徵象（自動檢核）</button>
           </div>
           <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem">
+              <strong style="font-size:0.95rem">血壓／生命徵象紀錄</strong>
+              <select id="vitalHistoryFilter" onchange="renderVitals()" aria-label="篩選生命徵象紀錄長輩" style="width:auto;min-width:170px;padding:0.35rem 0.6rem;font-size:0.88rem"></select>
+            </div>
             <div class="sub" style="margin-bottom:0.45rem">正常範圍：血壓 90–140 / 60–90 mmHg、心跳 60–100 次/分、血氧 95–100%（超出範圍或輸入錯誤將由右下角小天使即時提醒）</div>
-            <div id="vitalHistory" style="max-height:210px;overflow-y:auto"></div>
+            <div id="vitalHistory" style="max-height:220px;overflow-y:auto"></div>
           </div>
         </div>
       </div>
@@ -2837,8 +2841,21 @@ body.bike-fullscreen .slow-toast-bubble {
             每週二：物理治療師與護理師例行討論。<br>
             每三個月：跨專業檢視功能變化、運動紀錄及個人目標，必要時調整計畫。
           </div>
-          <h2 style="margin-top:1.2rem">歷史評估紀錄</h2>
-          <div id="assessmentHistory" class="sub">尚無評估紀錄。</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-top:1.2rem;margin-bottom:0.5rem">
+            <h2 style="margin:0">歷史評估紀錄</h2>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center">
+              <select id="assessmentHistoryFilter" onchange="renderAssessments()" aria-label="篩選評估紀錄長輩" style="width:auto;min-width:165px;padding:0.35rem 0.6rem;font-size:0.86rem"></select>
+              <select id="assessmentRoleFilter" onchange="renderAssessments()" aria-label="篩選評估專業" style="width:auto;min-width:130px;padding:0.35rem 0.6rem;font-size:0.86rem">
+                <option value="all">全部專業</option>
+                <option value="物理治療師">物理治療師</option>
+                <option value="護理師">護理師</option>
+                <option value="社工師">社工師</option>
+                <option value="照服員觀察">照服員觀察</option>
+                <option value="跨專業共同評估">跨專業共同評估</option>
+              </select>
+            </div>
+          </div>
+          <div id="assessmentHistory" class="sub" style="max-height:260px;overflow-y:auto">尚無評估紀錄。</div>
         </div>
       </div>
     </section>
@@ -4415,6 +4432,15 @@ function setupSelects() {
       members.map((m) => `<option value="${m.id}">${m.name}（${m.tag}）</option>`).join("");
     histSel.value = prevHist;
   }
+  ["vitalHistoryFilter", "assessmentHistoryFilter"].forEach((fid) => {
+    const sel = $(fid);
+    if (!sel) return;
+    const prevVal = sel.value || "all";
+    sel.innerHTML =
+      `<option value="all">🌟 總覽（全部長輩）</option>` +
+      members.map((m) => `<option value="${m.id}">👤 個人：${m.name}（${m.tag}）</option>`).join("");
+    sel.value = prevVal === "all" || members.some((m) => String(m.id) === String(prevVal)) ? prevVal : "all";
+  });
 }
 
 let currentRiderCharacter = "grandma";
@@ -4971,6 +4997,7 @@ function saveVitalSign() {
   const timeStr = `今日 ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
   vitalRecords.unshift({
+    memberId: m.id,
     name: m.name,
     stage,
     sys,
@@ -4981,6 +5008,10 @@ function saveVitalSign() {
     reason: reasons.join("、"),
     time: timeStr
   });
+  const vitalFilterSel = $("vitalHistoryFilter");
+  if (vitalFilterSel && vitalFilterSel.value !== "all") {
+    vitalFilterSel.value = String(m.id);
+  }
   persistAppState();
   renderVitals();
   refreshAngelTips();
@@ -5001,8 +5032,23 @@ function saveVitalSign() {
 function renderVitals() {
   const el = $("vitalHistory");
   if (!el) return;
-  el.innerHTML = vitalRecords.length
-    ? vitalRecords
+  const filterSel = $("vitalHistoryFilter");
+  const filterVal = filterSel ? filterSel.value : "all";
+  const targetMember =
+    filterVal && filterVal !== "all"
+      ? members.find((m) => String(m.id) === String(filterVal))
+      : null;
+
+  const list = targetMember
+    ? vitalRecords.filter((v) =>
+        v.memberId !== undefined
+          ? String(v.memberId) === String(targetMember.id)
+          : v.name === targetMember.name
+      )
+    : vitalRecords;
+
+  el.innerHTML = list.length
+    ? list
         .map(
           (v) => `
           <div class="vital-item ${v.abnormal ? "vital-abnormal" : ""}">
@@ -5021,13 +5067,14 @@ function renderVitals() {
           </div>`
         )
         .join("")
-    : '<p class="muted">尚無生命徵象紀錄。</p>';
+    : `<p class="muted">${targetMember ? `「${targetMember.name}」尚無血壓／生命徵象紀錄。` : "尚無生命徵象紀錄。"}</p>`;
 }
 
 /* Assessment */
 function saveAssessment() {
   const m = members.find((x) => x.id === Number($("assessMember").value));
   const a = {
+    memberId: m.id,
     name: m.name,
     date: $("assessDate").value || new Date().toISOString().slice(0, 10),
     role: $("assessRole").value,
@@ -5036,6 +5083,10 @@ function saveAssessment() {
   };
   assessments.unshift(a);
   $("assessNote").value = "";
+  const assessFilterSel = $("assessmentHistoryFilter");
+  if (assessFilterSel && assessFilterSel.value !== "all") {
+    assessFilterSel.value = String(m.id);
+  }
   persistAppState();
   renderAssessments();
   showToast(`✓ 已儲存「${m.name}」的${a.role}評估紀錄！`, "success");
@@ -5044,8 +5095,27 @@ function saveAssessment() {
 function renderAssessments() {
   setupSelects();
   renderVitals();
-  $("assessmentHistory").innerHTML = assessments.length
-    ? assessments
+  const filterSel = $("assessmentHistoryFilter");
+  const roleSel = $("assessmentRoleFilter");
+  const filterVal = filterSel ? filterSel.value : "all";
+  const roleVal = roleSel ? roleSel.value : "all";
+  const targetMember =
+    filterVal && filterVal !== "all"
+      ? members.find((m) => String(m.id) === String(filterVal))
+      : null;
+
+  const list = assessments.filter((a) => {
+    const memberOk = !targetMember
+      ? true
+      : a.memberId !== undefined
+        ? String(a.memberId) === String(targetMember.id)
+        : a.name === targetMember.name;
+    const roleOk = roleVal === "all" || a.role === roleVal;
+    return memberOk && roleOk;
+  });
+
+  $("assessmentHistory").innerHTML = list.length
+    ? list
         .map(
           (a) => `
           <div style="padding:0.7rem 0;border-bottom:1.5px solid var(--line)">
@@ -5055,7 +5125,7 @@ function renderAssessments() {
           </div>`
         )
         .join("")
-    : "尚無評估紀錄。";
+    : `${targetMember ? `「${targetMember.name}」` : "目前"}在此篩選條件下尚無評估紀錄。`;
 }
 
 /* Keyboard Shortcut: Space or '+' on Bike page -> +10 laps */
