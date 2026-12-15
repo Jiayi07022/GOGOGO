@@ -2849,7 +2849,7 @@ body.bike-fullscreen .slow-toast-bubble {
 <div class="angel-assistant" id="angelAssistant" aria-live="polite">
   <div class="angel-bubble" id="angelBubble">
     <div class="angel-bubble-head">
-      <span>🌸 照護小皮克敏提醒</span>
+      <span id="angelBubbleTitle">🌸 照護小皮克敏提醒</span>
       <button type="button" class="angel-mini-btn" style="padding:0.08rem 0.42rem" onclick="toggleAngelBubble()" aria-label="收合提醒">✕</button>
     </div>
     <div id="angelTipBody">正在為您留意各位長輩的狀態～</div>
@@ -2860,7 +2860,6 @@ body.bike-fullscreen .slow-toast-bubble {
   </div>
 
   <button type="button" class="angel-avatar-btn" id="angelAvatarBtn" onclick="toggleAngelBubble()" title="點擊展開或收合照護小皮克敏提醒" aria-label="照護小皮克敏">
-    <span class="angel-alert-dot" id="angelAlertCount">2</span>
     <img src="pikmin-assistant.png" alt="照護小皮克敏" style="width:100%;height:100%;object-fit:contain;display:block;pointer-events:none" />
   </button>
 </div>
@@ -4973,9 +4972,9 @@ function renderAngelTip() {
   const urgentCount =
     members.filter((m) => m.status !== "green").length +
     vitalRecords.filter((v) => v.abnormal).length;
-  if (dot) {
-    dot.textContent = String(urgentCount);
-    dot.style.display = urgentCount > 0 ? "grid" : "none";
+  const titleEl = $("angelBubbleTitle");
+  if (titleEl) {
+    titleEl.textContent = urgentCount > 0 ? `🌸 照護小皮克敏（${urgentCount} 項待留意）` : "🌸 照護小皮克敏";
   }
   updateAssistantJumpState();
 }
