@@ -2748,7 +2748,7 @@ body.bike-fullscreen .slow-toast-bubble {
             <div class="modal-grid-2">
               <div class="field" style="margin:0.3rem 0">
                 <label for="vitalMember">長輩</label>
-                <select id="vitalMember"></select>
+                <select id="vitalMember" onchange="onVitalMemberChange()"></select>
               </div>
               <div class="field" style="margin:0.3rem 0">
                 <label for="vitalStage">量測時機</label>
@@ -2782,7 +2782,7 @@ body.bike-fullscreen .slow-toast-bubble {
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem">
               <strong style="font-size:0.95rem">血壓／生命徵象紀錄</strong>
-              <select id="vitalHistoryFilter" onchange="renderVitals()" aria-label="篩選生命徵象紀錄長輩" style="width:auto;min-width:170px;padding:0.35rem 0.6rem;font-size:0.88rem"></select>
+              <select id="vitalHistoryFilter" onchange="onVitalFilterChange()" aria-label="篩選生命徵象紀錄長輩" style="width:auto;min-width:170px;padding:0.35rem 0.6rem;font-size:0.88rem"></select>
             </div>
             <div class="sub" style="margin-bottom:0.45rem">正常範圍：血壓 90–140 / 60–90 mmHg、心跳 60–100 次/分、血氧 95–100%（超出範圍或輸入錯誤將以彈窗即時提醒）</div>
             <div id="vitalHistory" style="max-height:220px;overflow-y:auto"></div>
@@ -2793,7 +2793,7 @@ body.bike-fullscreen .slow-toast-bubble {
       <div class="grid two">
         <div class="card">
           <h2>新增評估紀錄</h2>
-          <div class="field"><label for="assessMember">長輩</label><select id="assessMember"></select></div>
+          <div class="field"><label for="assessMember">長輩</label><select id="assessMember" onchange="onAssessMemberChange()"></select></div>
           <div class="field"><label for="assessDate">評估日期</label><input type="date" id="assessDate"></div>
           <div class="field">
             <label for="assessRole">評估專業</label>
@@ -2844,7 +2844,7 @@ body.bike-fullscreen .slow-toast-bubble {
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-top:1.2rem;margin-bottom:0.5rem">
             <h2 style="margin:0">歷史評估紀錄</h2>
             <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center">
-              <select id="assessmentHistoryFilter" onchange="renderAssessments()" aria-label="篩選評估紀錄長輩" style="width:auto;min-width:165px;padding:0.35rem 0.6rem;font-size:0.86rem"></select>
+              <select id="assessmentHistoryFilter" onchange="onAssessFilterChange()" aria-label="篩選評估紀錄長輩" style="width:auto;min-width:165px;padding:0.35rem 0.6rem;font-size:0.86rem"></select>
               <select id="assessmentRoleFilter" onchange="renderAssessments()" aria-label="篩選評估專業" style="width:auto;min-width:130px;padding:0.35rem 0.6rem;font-size:0.86rem">
                 <option value="all">全部專業</option>
                 <option value="物理治療師">物理治療師</option>
@@ -4427,8 +4427,17 @@ function setupSelects() {
   ["bikeMember", "assessMember", "rewardMemberSelect", "vitalMember"].forEach((id) => {
     const el = $(id);
     if (!el) return;
+    const prevVal = el.value;
     el.innerHTML = members.map((m) => `<option value="${m.id}">${m.name}（${m.tag}）</option>`).join("");
-    el.value = selected;
+    if (
+      (id === "assessMember" || id === "vitalMember") &&
+      prevVal &&
+      members.some((m) => String(m.id) === String(prevVal))
+    ) {
+      el.value = prevVal;
+    } else {
+      el.value = selected;
+    }
   });
   const dashSel = $("dashTrendMember");
   if (dashSel) {
@@ -5062,6 +5071,42 @@ function saveVitalSign() {
       false
     );
   }
+}
+
+function onVitalMemberChange() {
+  const memberSel = $("vitalMember");
+  const filterSel = $("vitalHistoryFilter");
+  if (memberSel && filterSel) {
+    filterSel.value = memberSel.value;
+  }
+  renderVitals();
+}
+
+function onVitalFilterChange() {
+  const memberSel = $("vitalMember");
+  const filterSel = $("vitalHistoryFilter");
+  if (memberSel && filterSel && filterSel.value && filterSel.value !== "all") {
+    memberSel.value = filterSel.value;
+  }
+  renderVitals();
+}
+
+function onAssessMemberChange() {
+  const memberSel = $("assessMember");
+  const filterSel = $("assessmentHistoryFilter");
+  if (memberSel && filterSel) {
+    filterSel.value = memberSel.value;
+  }
+  renderAssessments();
+}
+
+function onAssessFilterChange() {
+  const memberSel = $("assessMember");
+  const filterSel = $("assessmentHistoryFilter");
+  if (memberSel && filterSel && filterSel.value && filterSel.value !== "all") {
+    memberSel.value = filterSel.value;
+  }
+  renderAssessments();
 }
 
 function renderVitals() {
