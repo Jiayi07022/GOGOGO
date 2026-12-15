@@ -5076,8 +5076,9 @@ function saveVitalSign() {
 function onVitalMemberChange() {
   const memberSel = $("vitalMember");
   const filterSel = $("vitalHistoryFilter");
-  if (memberSel && filterSel) {
-    filterSel.value = memberSel.value;
+  if (memberSel && memberSel.value) {
+    selected = Number(memberSel.value);
+    if (filterSel) filterSel.value = memberSel.value;
   }
   renderVitals();
 }
@@ -5086,6 +5087,7 @@ function onVitalFilterChange() {
   const memberSel = $("vitalMember");
   const filterSel = $("vitalHistoryFilter");
   if (memberSel && filterSel && filterSel.value && filterSel.value !== "all") {
+    selected = Number(filterSel.value);
     memberSel.value = filterSel.value;
   }
   renderVitals();
@@ -5094,8 +5096,9 @@ function onVitalFilterChange() {
 function onAssessMemberChange() {
   const memberSel = $("assessMember");
   const filterSel = $("assessmentHistoryFilter");
-  if (memberSel && filterSel) {
-    filterSel.value = memberSel.value;
+  if (memberSel && memberSel.value) {
+    selected = Number(memberSel.value);
+    if (filterSel) filterSel.value = memberSel.value;
   }
   renderAssessments();
 }
@@ -5104,6 +5107,7 @@ function onAssessFilterChange() {
   const memberSel = $("assessMember");
   const filterSel = $("assessmentHistoryFilter");
   if (memberSel && filterSel && filterSel.value && filterSel.value !== "all") {
+    selected = Number(filterSel.value);
     memberSel.value = filterSel.value;
   }
   renderAssessments();
