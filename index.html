@@ -468,11 +468,18 @@ html[data-a11y="monochrome"] .notice {
 }
 .bike-header-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 0.65rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
   margin-bottom: 0.55rem;
+}
+.bike-header-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 240px;
 }
 .bike-screen h2.greeting-title {
   font-size: 1.45rem;
@@ -513,26 +520,77 @@ html[data-a11y="monochrome"] .notice {
   background: var(--green);
 }
 .inline-player-bar {
-  margin-top: 0.45rem;
+  margin-top: 0;
+  margin-left: auto;
+  width: 244px;
+  max-width: 100%;
   background: var(--orange-soft);
   border: 2px solid var(--orange-border);
   border-radius: 12px;
-  padding: 0.4rem 0.65rem;
+  padding: 0.3rem 0.38rem 0.38rem;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.28rem;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(59, 51, 46, 0.12);
 }
 .inline-player-bar[hidden] {
   display: none;
 }
+.inline-player-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+.inline-player-stage {
+  width: 100%;
+}
 .inline-yt-frame {
-  width: 260px;
-  height: 92px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: 132px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #000000;
+  display: block;
+}
+.music-auto-row {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 0.35rem;
+}
+.music-preset-row {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-top: 0.4rem;
+}
+.music-preset-chip {
+  background: var(--orange-soft);
+  color: var(--orange-dark);
+  border: 1.5px solid var(--orange-border);
+  border-radius: 999px;
+  padding: 0.22rem 0.62rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.music-preset-chip:hover {
+  background: #FDEBD9;
+  border-color: var(--orange);
+}
+.music-url-status {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--green);
+  margin-top: 0.25rem;
+}
+.music-url-status.is-auto {
+  color: var(--orange-dark);
 }
 .kbd-tag {
   display: inline-block;
@@ -2176,17 +2234,22 @@ body.bike-fullscreen .slow-toast-bubble {
 
         <div class="bike-screen">
           <div class="bike-header-row">
-            <h2 class="greeting-title" id="bikeGreeting">王阿姨，今天一起來運動！</h2>
-            <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap">
-              <span class="music-chip" id="bikeHeaderCoins" style="background:#FFFBEB;border-color:#F59E0B;color:#92400E">🪙 王阿姨運動幣總計：20 枚</span>
-              <span class="music-chip" id="bikeMusicChip">🎵 鄧麗君經典歌曲</span>
+            <div class="bike-header-left">
+              <h2 class="greeting-title" id="bikeGreeting">王阿姨，今天一起來運動！</h2>
+              <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;margin-top:0.35rem">
+                <span class="music-chip" id="bikeHeaderCoins" style="background:#FFFBEB;border-color:#F59E0B;color:#92400E">🪙 王阿姨運動幣總計：20 枚</span>
+                <span class="music-chip" id="bikeMusicChip">🎵 鄧麗君經典歌曲</span>
+              </div>
             </div>
-          </div>
 
-          <!-- In-Page Auto-Play Music Bar (No Page Switching!) -->
-          <div class="inline-player-bar" id="inlinePlayerBar" hidden>
-            <span id="inlinePlayerStatus" style="font-weight:800;font-size:0.86rem;color:var(--orange-dark)">🎵 正在頁內播放喜愛音樂...</span>
-            <div id="inlinePlayerEmbed"></div>
+            <!-- Compact Top-Right Corner YouTube Mini Player -->
+            <div class="inline-player-bar" id="inlinePlayerBar" hidden>
+              <div class="inline-player-head">
+                <span id="inlinePlayerStatus" style="font-weight:800;font-size:0.76rem;color:var(--orange-dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px">🎬 鄧麗君經典歌曲</span>
+                <button type="button" class="soft" style="padding:0.1rem 0.42rem;font-size:0.72rem;border-radius:8px;line-height:1.2" onclick="stopInPageMusic(true)" title="關閉右上角影片">✕</button>
+              </div>
+              <div class="inline-player-stage" id="inlinePlayerEmbed"></div>
+            </div>
           </div>
 
           <!-- Hydration / Warm-up / Cool-down Care Tip Banner -->
@@ -2976,8 +3039,11 @@ body.bike-fullscreen .slow-toast-bubble {
       </div>
 
       <div class="field">
-        <label for="newMemberMusicUrl">音樂連結（選填）</label>
-        <input id="newMemberMusicUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+        <label for="newMemberMusicUrl">YouTube 音樂超連結（留空將依「喜歡的音樂」自動連結影片）</label>
+        <input id="newMemberMusicUrl" type="url" placeholder="可留空自動配對，或貼上 https://www.youtube.com/watch?v=...">
+        <div class="music-auto-row">
+          <button type="button" class="soft" style="padding:0.3rem 0.65rem;font-size:0.8rem" onclick="autoFillMusicUrl('newMemberMusic', 'newMemberMusicUrl')">✨ 依歌名自動連結 YouTube</button>
+        </div>
       </div>
 
       <div class="actions" style="justify-content:flex-end;margin-top:0.9rem">
@@ -3198,11 +3264,105 @@ const STAMINA_OPTIONS = [
   "今日較疲倦（需密切留意）"
 ];
 
+const YOUTUBE_MUSIC_PRESETS = [
+  {
+    id: "teresa",
+    label: "鄧麗君經典歌曲",
+    keywords: ["鄧麗君", "月亮代表我的心", "甜蜜蜜", "小城故事", "我只在乎你", "君歌", "teresa"],
+    url: "https://www.youtube.com/watch?v=JskkB1UH7ZA",
+    videoTitle: "《君歌演唱會 精選最常見10首歌曲》鄧麗君"
+  },
+  {
+    id: "taiwanese",
+    label: "台語老歌",
+    keywords: ["台語", "臺語", "閩南", "江蕙", "酒後的心聲", "家後", "望春風", "雨夜花", "台語經典"],
+    url: "https://www.youtube.com/watch?v=TgdPxaE0mu0",
+    videoTitle: "江蕙 Top20 經典必聽台語串燒"
+  },
+  {
+    id: "fengfeifei",
+    label: "鳳飛飛經典",
+    keywords: ["鳳飛飛", "掌聲響起", "流水年華", "追夢人", "我是一片雲"],
+    url: "https://www.youtube.com/watch?v=dpAImDn4PcA",
+    videoTitle: "鳳飛飛精選（掌聲響起・流水年華・追夢人）"
+  },
+  {
+    id: "mandarin",
+    label: "輕快／懷舊國語老歌",
+    keywords: ["國語", "華語", "懷舊", "台灣懷舊", "輕快", "費玉清", "劉文正", "蔡琴", "金曲", "老歌"],
+    url: "https://www.youtube.com/watch?v=LUmp1K3ojA0",
+    videoTitle: "50年代–90年代華語經典老歌合輯"
+  },
+  {
+    id: "mandarin_duet",
+    label: "懷舊國語情歌對唱",
+    keywords: ["對唱", "情歌", "林淑容", "往事只能回味"],
+    url: "https://www.youtube.com/watch?v=_HxRhy-HQOg",
+    videoTitle: "精選30首懷舊經典國語老歌"
+  },
+  {
+    id: "classical",
+    label: "古典音樂",
+    keywords: ["古典", "交響", "莫札特", "莫扎特", "蕭邦", "貝多芬", "巴哈", "室內樂", "長笛", "豎琴", "classical"],
+    url: "https://www.youtube.com/watch?v=HdoeoULyV98",
+    videoTitle: "4 小時古典室內樂・長笛鋼琴豎琴"
+  },
+  {
+    id: "piano",
+    label: "溫柔鋼琴輕音樂",
+    keywords: ["鋼琴", "輕音樂", "放鬆", "舒壓", "純音樂", "自然", "靜心", "睡前", "piano", "bgm"],
+    url: "https://www.youtube.com/watch?v=IqmRTt7Ufio",
+    videoTitle: "溫柔放鬆鋼琴輕音樂 BGM"
+  }
+];
+
+function isYoutubeSearchUrl(rawUrl) {
+  return /youtube\.com\/results\?/i.test(String(rawUrl || "").trim());
+}
+
+function isDirectPlayableMusicUrl(rawUrl) {
+  const url = String(rawUrl || "").trim();
+  if (!url) return false;
+  if (/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i.test(url)) return true;
+  if (/youtube\.com\/playlist\?(?:.*&)?list=([A-Za-z0-9_-]+)/i.test(url)) return true;
+  if (/open\.spotify\.com\/(track|playlist|album)\/([A-Za-z0-9]+)/i.test(url)) return true;
+  if (/\.(mp3|wav|ogg|m4a|aac)(\?.*)?$/i.test(url)) return true;
+  return false;
+}
+
+function findYoutubePresetByText(text) {
+  const normalized = String(text || "").toLowerCase();
+  if (normalized) {
+    for (const preset of YOUTUBE_MUSIC_PRESETS) {
+      if (preset.keywords.some((kw) => normalized.includes(kw.toLowerCase()))) {
+        return preset;
+      }
+    }
+  }
+  return YOUTUBE_MUSIC_PRESETS[3]; // 預設：50–90年代華語經典老歌合輯
+}
+
+function resolveAutoYoutubeMusic(musicName, rawUrl) {
+  const trimmedUrl = String(rawUrl || "").trim();
+  if (isDirectPlayableMusicUrl(trimmedUrl)) {
+    return { url: trimmedUrl, autoMatched: false, preset: null };
+  }
+  let searchHint = String(musicName || "").trim();
+  if (isYoutubeSearchUrl(trimmedUrl)) {
+    try {
+      const q = new URL(trimmedUrl).searchParams.get("search_query");
+      if (q) searchHint = `${searchHint} ${q}`.trim();
+    } catch (err) {}
+  }
+  const preset = findYoutubePresetByText(searchHint);
+  return { url: preset.url, autoMatched: true, preset };
+}
+
 const members = [
-  { id: 1, name: "王阿姨", age: 78, tag: "NFC-001", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 3 級（輕度失能）", staminaStatus: "體力良好（可持續 15 分鐘以上）", allergies: ["花生", "堅果"], music: "鄧麗君經典歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E9%84%A7%E9%BA%97%E5%90%9B%E7%B6%93%E5%85%B8%E6%AD%8C%E6%9B%B2", goal: 10, coins: 20, status: "green", speed: 12, laps: 120, seconds: 510, coinProgress: 10, goalCelebrated: false, weeklyMinutes: [8, 10, 9, 11, 10, 12] },
-  { id: 2, name: "林爺爺", age: 83, tag: "NFC-002", dementiaLevel: "中度失智（CDR 2）", disabilityStatus: "CMS 4 級（中度失能）", staminaStatus: "體力較弱（建議分段 5 分鐘）", allergies: ["牛奶／乳製品", "海鮮"], music: "台語老歌", musicUrl: "https://www.youtube.com/results?search_query=%E5%8F%B0%E8%AA%9E%E7%B6%93%E5%85%B8%E8%80%81%E6%AD%8C", goal: 8, coins: 35, status: "yellow", speed: 6, laps: 65, seconds: 320, coinProgress: 12, goalCelebrated: false, weeklyMinutes: [5, 6, 7, 8, 6, 8] },
-  { id: 3, name: "陳阿姨", age: 75, tag: "NFC-003", dementiaLevel: "極輕度失智（CDR 0.5）", disabilityStatus: "CMS 2 級（輕度失能）", staminaStatus: "體力良好（可持續 15 分鐘以上）", allergies: [], music: "輕快國語歌曲", musicUrl: "https://www.youtube.com/results?search_query=%E6%87%B7%E8%88%8A%E5%9C%8B%E8%AA%9E%E8%80%81%E6%AD%8C", goal: 12, coins: 15, status: "green", speed: 10, laps: 98, seconds: 440, coinProgress: 8, goalCelebrated: false, weeklyMinutes: [10, 12, 11, 12, 13, 12] },
-  { id: 4, name: "張爺爺", age: 81, tag: "NFC-004", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 5 級（中重度失能）", staminaStatus: "今日較疲倦（需密切留意）", allergies: ["芝麻", "小麥麩質"], music: "古典音樂", musicUrl: "https://www.youtube.com/results?search_query=%E8%BC%95%E9%AC%86%E5%8F%A4%E5%85%B8%E9%9F%B3%E6%A8%82", goal: 6, coins: 5, status: "red", speed: 0, laps: 0, seconds: 0, coinProgress: 5, goalCelebrated: false, weeklyMinutes: [4, 5, 6, 5, 6, 4] }
+  { id: 1, name: "王阿姨", age: 78, tag: "NFC-001", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 3 級（輕度失能）", staminaStatus: "體力良好（可持續 15 分鐘以上）", allergies: ["花生", "堅果"], music: "鄧麗君經典歌曲", musicUrl: "https://www.youtube.com/watch?v=JskkB1UH7ZA", goal: 10, coins: 20, status: "green", speed: 12, laps: 120, seconds: 510, coinProgress: 10, goalCelebrated: false, weeklyMinutes: [8, 10, 9, 11, 10, 12] },
+  { id: 2, name: "林爺爺", age: 83, tag: "NFC-002", dementiaLevel: "中度失智（CDR 2）", disabilityStatus: "CMS 4 級（中度失能）", staminaStatus: "體力較弱（建議分段 5 分鐘）", allergies: ["牛奶／乳製品", "海鮮"], music: "台語老歌", musicUrl: "https://www.youtube.com/watch?v=TgdPxaE0mu0", goal: 8, coins: 35, status: "yellow", speed: 6, laps: 65, seconds: 320, coinProgress: 12, goalCelebrated: false, weeklyMinutes: [5, 6, 7, 8, 6, 8] },
+  { id: 3, name: "陳阿姨", age: 75, tag: "NFC-003", dementiaLevel: "極輕度失智（CDR 0.5）", disabilityStatus: "CMS 2 級（輕度失能）", staminaStatus: "體力良好（可持續 15 分鐘以上）", allergies: [], music: "輕快國語歌曲", musicUrl: "https://www.youtube.com/watch?v=LUmp1K3ojA0", goal: 12, coins: 15, status: "green", speed: 10, laps: 98, seconds: 440, coinProgress: 8, goalCelebrated: false, weeklyMinutes: [10, 12, 11, 12, 13, 12] },
+  { id: 4, name: "張爺爺", age: 81, tag: "NFC-004", dementiaLevel: "輕度失智（CDR 1）", disabilityStatus: "CMS 5 級（中重度失能）", staminaStatus: "今日較疲倦（需密切留意）", allergies: ["芝麻", "小麥麩質"], music: "古典音樂", musicUrl: "https://www.youtube.com/watch?v=HdoeoULyV98", goal: 6, coins: 5, status: "red", speed: 0, laps: 0, seconds: 0, coinProgress: 5, goalCelebrated: false, weeklyMinutes: [4, 5, 6, 5, 6, 4] }
 ];
 
 const REWARD_CATALOG = [
@@ -3322,6 +3482,8 @@ let musicPlaying = false;
 let musicAutoMuted = false;
 let musicLoopTimer = null;
 let musicStepIndex = 0;
+let currentMusicMemberId = null;
+let currentMusicEmbedSrc = "";
 let lastSpokenAt = 0;
 let familyCardPlainText = "";
 let history = [];
@@ -3345,6 +3507,7 @@ let idleCountdownSec = 15;
 let rideFinishedCleanly = false;
 
 const STORAGE_KEY = "rainforest_bike_care_state_v1";
+const YT_AUTOLINK_VERSION = 2;
 
 function persistAppState() {
   try {
@@ -3357,6 +3520,7 @@ function persistAppState() {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
+        ytAutoLinkVersion: YT_AUTOLINK_VERSION,
         members: safeMembers,
         selected,
         history,
@@ -3376,12 +3540,20 @@ function hydrateAppState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const saved = JSON.parse(raw);
+    const needsYtUpgrade = !saved || Number(saved.ytAutoLinkVersion || 0) < YT_AUTOLINK_VERSION;
     if (saved && Array.isArray(saved.members) && saved.members.length > 0) {
       const defaultsById = new Map(members.map((m) => [m.id, m]));
       members.length = 0;
       saved.members.forEach((sm) => {
         const def = defaultsById.get(sm.id) || {};
-        members.push(Object.assign({}, def, sm));
+        const merged = Object.assign({}, def, sm);
+        // 自動將舊版 YouTube 搜尋頁或空白連結升級為可直接頁內播放的 YouTube 音樂連結
+        if (needsYtUpgrade && merged.id === 1) {
+          merged.musicUrl = "https://www.youtube.com/watch?v=JskkB1UH7ZA";
+        } else if (!merged.musicUrl || isYoutubeSearchUrl(merged.musicUrl)) {
+          merged.musicUrl = def.musicUrl || resolveAutoYoutubeMusic(merged.music, merged.musicUrl).url;
+        }
+        members.push(merged);
       });
     }
     if (typeof saved.selected === "number" && members.some((m) => m.id === saved.selected)) {
@@ -3404,6 +3576,9 @@ function hydrateAppState() {
     }
     if (typeof saved.partyPoolCoins === "number") {
       partyPoolCoins = saved.partyPoolCoins;
+    }
+    if (needsYtUpgrade) {
+      persistAppState();
     }
   } catch (err) {
     // Ignore corrupt storage
@@ -3935,28 +4110,49 @@ const BUILTIN_MELODIES = [
   [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 523.25, 440.0, 493.88, 523.25, 587.33, 523.25]
 ];
 
-function getMusicEmbedInfo(rawUrl) {
-  const url = String(rawUrl || "").trim();
-  if (!url) return { type: "builtin" };
+function getMusicEmbedInfo(rawUrl, musicName, options) {
+  const autoplay = !options || options.autoplay !== false;
+  let url = String(rawUrl || "").trim();
+  let autoMatched = false;
+  let matchedPreset = null;
+
+  // 若為空白或 YouTube 搜尋頁網址，自動依喜愛音樂關鍵字連結可內嵌播放的 YouTube 音樂
+  if (!url || isYoutubeSearchUrl(url)) {
+    const resolved = resolveAutoYoutubeMusic(musicName, url);
+    url = resolved.url;
+    autoMatched = resolved.autoMatched;
+    matchedPreset = resolved.preset;
+  }
 
   // YouTube video (watch, youtu.be, music.youtube, m.youtube, shorts, live, embed)
   const ytVideo = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
   if (ytVideo) {
     const id = ytVideo[1];
+    const params = autoplay
+      ? `autoplay=1&loop=1&playlist=${id}&rel=0&playsinline=1`
+      : `rel=0&playsinline=1`;
     return {
       type: "youtube",
-      src: `https://www.youtube.com/embed/${id}?autoplay=1&loop=1&playlist=${id}&rel=0`,
-      url
+      videoId: id,
+      src: `https://www.youtube.com/embed/${id}?${params}`,
+      url: `https://www.youtube.com/watch?v=${id}`,
+      autoMatched,
+      matchedPreset
     };
   }
 
   // YouTube playlist
   const ytList = url.match(/youtube\.com\/playlist\?(?:.*&)?list=([A-Za-z0-9_-]+)/i);
   if (ytList) {
+    const params = autoplay
+      ? `list=${ytList[1]}&autoplay=1&rel=0&playsinline=1`
+      : `list=${ytList[1]}&rel=0&playsinline=1`;
     return {
       type: "youtube",
-      src: `https://www.youtube.com/embed/videoseries?list=${ytList[1]}&autoplay=1`,
-      url
+      src: `https://www.youtube.com/embed/videoseries?${params}`,
+      url,
+      autoMatched,
+      matchedPreset
     };
   }
 
@@ -3966,16 +4162,78 @@ function getMusicEmbedInfo(rawUrl) {
     return {
       type: "spotify",
       src: `https://open.spotify.com/embed/${sp[1]}/${sp[2]}`,
-      url
+      url,
+      autoMatched: false
     };
   }
 
   // Direct audio file
   if (/\.(mp3|wav|ogg|m4a|aac)(\?.*)?$/i.test(url)) {
-    return { type: "audio", src: url, url };
+    return { type: "audio", src: url, url, autoMatched: false };
   }
 
-  return { type: "unsupported", url };
+  // 其他無法直接嵌入的網址，自動配對對應的 YouTube 音樂
+  const fallback = resolveAutoYoutubeMusic(musicName, "");
+  const fbMatch = fallback.url.match(/v=([A-Za-z0-9_-]{11})/i);
+  if (fbMatch) {
+    const id = fbMatch[1];
+    const params = autoplay
+      ? `autoplay=1&loop=1&playlist=${id}&rel=0&playsinline=1`
+      : `rel=0&playsinline=1`;
+    return {
+      type: "youtube",
+      videoId: id,
+      src: `https://www.youtube.com/embed/${id}?${params}`,
+      url: fallback.url,
+      autoMatched: true,
+      matchedPreset: fallback.preset
+    };
+  }
+
+  return { type: "builtin" };
+}
+
+function toggleVideoPlayerSize() {
+  const bar = $("inlinePlayerBar");
+  const btn = $("btnToggleVideoSize");
+  if (!bar) return;
+  const isLarge = bar.classList.toggle("is-large");
+  if (btn) btn.textContent = isLarge ? "📺 標準畫面" : "📺 放大影片";
+}
+
+function renderInlineVideoPreview(nameInputId, urlInputId, containerId) {
+  const container = $(containerId);
+  if (!container) return;
+  const nameEl = $(nameInputId);
+  const urlEl = $(urlInputId);
+  const musicName = nameEl ? nameEl.value.trim() : "";
+  const rawUrl = urlEl ? urlEl.value.trim() : "";
+  const info = getMusicEmbedInfo(rawUrl, musicName, { autoplay: false });
+
+  if (info.type === "youtube") {
+    container.innerHTML = `
+      <div class="member-video-box">
+        <div class="member-video-label">
+          <span>🎬 系統內直接觀看 YouTube 影片（點擊即可播放，不需跳轉網頁）</span>
+          ${info.autoMatched ? `<span style="font-size:0.74rem;padding:0.08rem 0.42rem;border-radius:999px;background:var(--green-bg);color:var(--green);border:1px solid var(--green)">✨ 自動連結</span>` : ""}
+        </div>
+        <iframe class="member-yt-frame" src="${info.src}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen title="${musicName || "YouTube 音樂影片"}"></iframe>
+      </div>`;
+  } else if (info.type === "spotify") {
+    container.innerHTML = `
+      <div class="member-video-box">
+        <div class="member-video-label"><span>🎵 系統內建 Spotify 播放器</span></div>
+        <iframe class="member-yt-frame" style="min-height:152px" src="${info.src}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="${musicName}"></iframe>
+      </div>`;
+  } else if (info.type === "audio") {
+    container.innerHTML = `
+      <div class="member-video-box">
+        <div class="member-video-label"><span>🎵 系統內建音檔播放器</span></div>
+        <audio controls style="width:100%" src="${info.src}"></audio>
+      </div>`;
+  } else {
+    container.innerHTML = "";
+  }
 }
 
 function playMelodyNote(freq, stepIdx) {
@@ -3996,45 +4254,57 @@ function updateMusicChipUI() {
   if (!m) return;
   const chip = $("bikeMusicChip");
   chip.innerHTML = `
-    <span>🎵 ${m.music}</span>
+    <span>🎬 ${m.music}</span>
     <button type="button" class="music-link-btn ${musicPlaying ? "is-playing" : ""}" onclick="toggleInPageMusic()">
-      ${musicPlaying ? "⏸ 暫停音樂" : "▶ 頁內播放"}
+      ${musicPlaying ? "⏸ 關閉影片" : "▶ 顯示影片"}
     </button>`;
 }
 
-function startInPageMusic(force) {
+function startInPageMusic(force, options) {
   if (musicAutoMuted && !force) return;
   const m = members.find((x) => x.id === selected);
   if (!m) return;
 
+  const autoplay = !options || options.autoplay !== false;
+  const info = getMusicEmbedInfo(m.musicUrl, m.music, { autoplay });
+  // 若自動配對成功且原本為空或舊搜尋頁，順便回寫成正式 YouTube 連結
+  if (info.autoMatched && info.url && (!m.musicUrl || isYoutubeSearchUrl(m.musicUrl))) {
+    m.musicUrl = info.url;
+    persistAppState();
+  }
+
+  // 若同一位長輩的同一支音樂已經正在顯示，不重複重載 iframe
+  if (musicPlaying && currentMusicMemberId === m.id && currentMusicEmbedSrc && currentMusicEmbedSrc === info.src) {
+    updateMusicChipUI();
+    return;
+  }
+
   stopInPageMusic(false);
   musicPlaying = true;
   musicAutoMuted = false;
+  currentMusicMemberId = m.id;
+  currentMusicEmbedSrc = info.src || "";
 
   const bar = $("inlinePlayerBar");
   const statusEl = $("inlinePlayerStatus");
   const embedEl = $("inlinePlayerEmbed");
-  const info = getMusicEmbedInfo(m.musicUrl);
 
   if (info.type === "youtube") {
     bar.hidden = false;
-    statusEl.innerHTML = `🎵 正在頁內播放網址音樂：<b>${m.music}</b> <a href="${info.url}" target="_blank" rel="noopener noreferrer" style="margin-left:0.4rem;color:var(--orange-dark);text-decoration:underline;font-size:0.8rem">原網址 ↗</a>`;
-    embedEl.innerHTML = `<iframe class="inline-yt-frame" src="${info.src}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="${m.music}"></iframe>`;
+    statusEl.textContent = `🎬 ${m.music}`;
+    statusEl.title = m.music;
+    embedEl.innerHTML = `<iframe class="inline-yt-frame" src="${info.src}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen title="${m.music}"></iframe>`;
   } else if (info.type === "spotify") {
     bar.hidden = false;
-    statusEl.innerHTML = `🎵 正在頁內載入 Spotify：<b>${m.music}</b>`;
+    statusEl.textContent = `🎵 ${m.music}`;
     embedEl.innerHTML = `<iframe class="inline-yt-frame" src="${info.src}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="${m.music}"></iframe>`;
   } else if (info.type === "audio") {
     bar.hidden = false;
-    statusEl.innerHTML = `🎵 正在頁內播放音檔：<b>${m.music}</b>`;
-    embedEl.innerHTML = `<audio controls autoplay loop style="height:38px" src="${info.src}"></audio>`;
-  } else if (info.type === "unsupported") {
-    bar.hidden = false;
-    statusEl.innerHTML = `⚠️ 此網址為搜尋頁或非單支影片格式，無法直接內嵌播放。請在「長輩資料」貼上單支 YouTube 影片網址（如 watch?v=... 或 youtu.be/...），或 <a href="${info.url}" target="_blank" rel="noopener noreferrer" style="color:var(--orange-dark);text-decoration:underline">點此開啟原網址 ↗</a>`;
-    embedEl.innerHTML = "";
+    statusEl.textContent = `🎵 ${m.music}`;
+    embedEl.innerHTML = `<audio controls autoplay loop style="width:100%;height:38px" src="${info.src}"></audio>`;
   } else {
     bar.hidden = false;
-    statusEl.textContent = `🎵 尚未設定音樂網址，目前播放柔和伴奏：${m.music}`;
+    statusEl.textContent = `🎵 目前播放柔和伴奏：${m.music}`;
     embedEl.innerHTML = "";
     const melody = BUILTIN_MELODIES[(m.id - 1) % BUILTIN_MELODIES.length];
     musicStepIndex = 0;
@@ -4050,6 +4320,8 @@ function startInPageMusic(force) {
 
 function stopInPageMusic(userRequested) {
   musicPlaying = false;
+  currentMusicMemberId = null;
+  currentMusicEmbedSrc = "";
   if (userRequested) musicAutoMuted = true;
   if (musicLoopTimer) {
     clearInterval(musicLoopTimer);
@@ -4107,6 +4379,10 @@ function switchPage(id) {
     toggleBikeFullscreen();
   }
   if (id !== "bike" && musicPlaying) stopInPageMusic(false);
+  if (id !== "members") {
+    const mp = $("memberVideoPreview");
+    if (mp) mp.innerHTML = "";
+  }
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === id));
   document.querySelectorAll("[data-page]").forEach((b) => b.classList.toggle("active", b.dataset.page === id));
   if (id === "dashboard") renderDashboard();
@@ -4247,6 +4523,7 @@ function renderDashboardTrend() {
 }
 function openBikeFromDash(id) {
   pausePreviousRider(selected, id);
+  musicAutoMuted = false;
   selected = id;
   setupSelects();
   $("bikeMember").value = id;
@@ -4311,11 +4588,21 @@ function showMember(id) {
     <div class="field"><label for="disabilityEdit">失能狀態</label><select id="disabilityEdit">${disabilitySelectHtml}</select></div>
     <div class="field"><label for="staminaEdit">體力狀態</label><select id="staminaEdit">${staminaSelectHtml}</select></div>
     <div class="field"><label for="allergiesEdit">過敏物質（以頓號或逗號分隔，無則留空）</label><input id="allergiesEdit" placeholder="例如：花生、堅果、牛奶" value="${(m.allergies || []).join("、")}"></div>
-    <div class="field"><label for="musicEdit">喜歡的音樂</label><input id="musicEdit" value="${m.music}"></div>
+    <div class="field"><label for="musicEdit">喜歡的音樂</label><input id="musicEdit" value="${m.music}" placeholder="例如：鄧麗君、台語老歌、鳳飛飛、古典音樂"></div>
     <div class="field">
-      <label for="musicUrlEdit">音樂連結（貼上 YouTube 影片網址或 MP3 即可頁內自動播）</label>
-      <input id="musicUrlEdit" type="url" placeholder="https://www.youtube.com/watch?v=... 或 https://youtu.be/..." value="${m.musicUrl || ""}">
-      ${m.musicUrl ? `<div style="margin-top:0.25rem"><a href="${m.musicUrl}" target="_blank" rel="noopener noreferrer" class="music-link-btn">▶ 測試開啟原網址 ↗</a></div>` : ""}
+      <label for="musicUrlEdit">YouTube 音樂超連結（系統會自動將此連結載入運動畫面右上角播放）</label>
+      <input id="musicUrlEdit" type="url" placeholder="https://www.youtube.com/watch?v=... 或 https://youtu.be/..." value="${m.musicUrl || ""}" oninput="refreshMusicUrlStatus()">
+      <div class="music-url-status" id="musicUrlStatus">
+        ${isDirectPlayableMusicUrl(m.musicUrl) ? "✅ 已連接至 YouTube 影片，進入運動畫面將於右上角自動播放" : "✨ 儲存或進入運動畫面時將自動依歌名連結 YouTube 影片"}
+      </div>
+      <div class="music-auto-row">
+        <button type="button" class="soft" style="padding:0.32rem 0.7rem;font-size:0.8rem" onclick="autoFillMusicUrl('musicEdit', 'musicUrlEdit')">✨ 依歌名自動連結 YouTube</button>
+      </div>
+      <div class="music-preset-row" aria-label="一鍵套用精選 YouTube 音樂">
+        ${YOUTUBE_MUSIC_PRESETS.map(
+          (p) => `<button type="button" class="music-preset-chip" onclick="applyMusicPreset('${p.id}')">🎵 ${p.label}</button>`
+        ).join("")}
+      </div>
     </div>
 
     <div class="voice-rec-box">
@@ -4505,17 +4792,60 @@ function parseAllergies(raw) {
     .filter(Boolean);
 }
 
+function autoFillMusicUrl(nameInputId, urlInputId) {
+  const nameEl = $(nameInputId);
+  const urlEl = $(urlInputId);
+  if (!urlEl) return;
+  const keyword = nameEl ? nameEl.value.trim() : "";
+  const preset = findYoutubePresetByText(keyword);
+  urlEl.value = preset.url;
+  if (urlInputId === "musicUrlEdit") refreshMusicUrlStatus();
+  showToast(`✨ 已自動連結 YouTube 影片：${preset.videoTitle}`, "success");
+}
+
+function applyMusicPreset(presetId) {
+  const preset = YOUTUBE_MUSIC_PRESETS.find((p) => p.id === presetId);
+  if (!preset) return;
+  const nameEl = $("musicEdit");
+  const urlEl = $("musicUrlEdit");
+  if (nameEl) nameEl.value = preset.label;
+  if (urlEl) urlEl.value = preset.url;
+  refreshMusicUrlStatus();
+  showToast(`🎵 已套用「${preset.label}」YouTube 連結（記得點儲存資料）`, "success");
+}
+
+function refreshMusicUrlStatus() {
+  const urlEl = $("musicUrlEdit");
+  const statusEl = $("musicUrlStatus");
+  if (!urlEl || !statusEl) return;
+  const val = urlEl.value.trim();
+  if (isDirectPlayableMusicUrl(val)) {
+    statusEl.className = "music-url-status";
+    statusEl.textContent = "✅ 已連接至 YouTube 影片，進入運動畫面將於右上角自動播放";
+  } else {
+    statusEl.className = "music-url-status is-auto";
+    statusEl.textContent = "✨ 儲存或進入運動畫面時，將自動依「喜歡的音樂」連結對應 YouTube 影片";
+  }
+}
+
 function saveMember(id) {
   const m = members.find((x) => x.id === id);
   m.dementiaLevel = $("dementiaEdit").value;
   m.disabilityStatus = $("disabilityEdit").value;
   m.staminaStatus = $("staminaEdit").value;
   m.allergies = parseAllergies($("allergiesEdit").value);
-  m.music = $("musicEdit").value.trim();
-  m.musicUrl = $("musicUrlEdit").value.trim();
+  m.music = $("musicEdit").value.trim() || "台灣懷舊老歌";
+  const rawUrl = $("musicUrlEdit").value.trim();
+  const resolved = resolveAutoYoutubeMusic(m.music, rawUrl);
+  m.musicUrl = resolved.url;
   m.goal = Math.max(1, Number($("goalEdit").value) || 1);
   persistAppState();
-  showToast(`✓ 已儲存「${m.name}」的個人化資料與音樂連結！`, "success");
+  showToast(
+    resolved.autoMatched
+      ? `✓ 已儲存「${m.name}」並自動連結 YouTube 音樂！`
+      : `✓ 已儲存「${m.name}」的個人化資料與 YouTube 音樂連結！`,
+    "success"
+  );
   renderMembers();
   renderDashboard();
 }
@@ -4535,13 +4865,15 @@ function pausePreviousRider(prevId, nextId) {
 function simulateNFC(id) {
   const prevId = selected;
   pausePreviousRider(prevId, id);
+  musicAutoMuted = false;
   selected = id;
   const m = members.find((x) => x.id === id);
   setupSelects();
   $("bikeMember").value = id;
   showNfcTapOverlay(m, prevId !== id, () => {
     switchPage("bike");
-    showToast(`📡 已帶入 ${m.name}（${m.tag}）的運動畫面`, "success");
+    if (m && m.status !== "red") startInPageMusic(true);
+    showToast(`📡 已帶入 ${m.name}（${m.tag}）並自動連結音樂`, "success");
   });
 }
 
@@ -4572,6 +4904,8 @@ function submitAddMember(e) {
   const name = $("newMemberName").value.trim();
   if (!name) return;
   const id = Math.max(...members.map((m) => m.id)) + 1;
+  const newMusic = $("newMemberMusic").value.trim() || "台灣懷舊老歌";
+  const resolvedMusic = resolveAutoYoutubeMusic(newMusic, $("newMemberMusicUrl").value.trim());
   members.push({
     id,
     name,
@@ -4581,8 +4915,8 @@ function submitAddMember(e) {
     disabilityStatus: $("newMemberDisability").value,
     staminaStatus: $("newMemberStamina").value,
     allergies: parseAllergies($("newMemberAllergies").value),
-    music: $("newMemberMusic").value.trim() || "台灣懷舊老歌",
-    musicUrl: $("newMemberMusicUrl").value.trim(),
+    music: newMusic,
+    musicUrl: resolvedMusic.url,
     goal: Math.max(1, Number($("newMemberGoal").value) || 10),
     coins: 0,
     status: "green",
@@ -4667,8 +5001,10 @@ function randomizeRider(forceSwap) {
 /* Bike Interactions */
 function selectBikeMember() {
   const nextId = Number($("bikeMember").value);
-  if (nextId && nextId !== selected) {
+  const switchedMember = Boolean(nextId && nextId !== selected);
+  if (switchedMember) {
     pausePreviousRider(selected, nextId);
+    musicAutoMuted = false;
     selected = nextId;
     rideFinishedCleanly = false;
     resetIdleMonitor();
@@ -4705,6 +5041,16 @@ function selectBikeMember() {
 
   updateCoinProgressUI(m, 0);
   updateSceneMotion();
+
+  // 進入運動畫面或切換長輩時，直接在系統內顯示 YouTube 影片（紅燈警示狀態改為靜音待機預覽，不自動出聲）
+  const bikePage = $("bike");
+  if (bikePage && bikePage.classList.contains("active")) {
+    if (m.status === "red") {
+      startInPageMusic(false, { autoplay: false });
+    } else if (!musicAutoMuted) {
+      startInPageMusic(false, { autoplay: true });
+    }
+  }
 }
 
 function startRide() {
