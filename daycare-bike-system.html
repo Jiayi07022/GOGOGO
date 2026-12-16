@@ -2672,8 +2672,9 @@ body.bike-fullscreen .slow-toast-bubble {
         </div>
 
         <div class="notice" style="margin-top:0.6rem;padding:0.55rem 0.85rem;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap">
-          <span>快捷鍵：按 <b>空白鍵（Space）</b> 或 <b>＋ 鍵</b> 可直接「踩踏 +10 圈」；支援真人錄音鼓勵與補水暖身提醒。</span>
+          <span>快捷鍵：按 <b>空白鍵（Space）</b> 或 <b>＋ 鍵</b> 可直接「踩踏 +10 圈」；休息或速度歸零超過 2 分鐘會自動跳出安全確認。</span>
           <div class="actions">
+            <button class="soft" style="padding:0.32rem 0.7rem;font-size:0.82rem" onclick="triggerIdleSafetyCheck(true)">⏱️ 模擬2分未踩</button>
             <button class="soft" style="padding:0.32rem 0.7rem;font-size:0.82rem" onclick="showCareTip('hydration')">💧 補水／收操提示</button>
             <button class="soft" style="padding:0.32rem 0.7rem;font-size:0.82rem" onclick="triggerGoalCelebration(true)">🎉 體驗達標慶祝</button>
           </div>
@@ -3018,6 +3019,25 @@ body.bike-fullscreen .slow-toast-bubble {
   </div>
 </div>
 
+<!-- 2-Minute Inactivity / Long Rest Safety Check Modal -->
+<div class="modal-overlay" id="idleCheckModal" hidden onclick="if(event.target===this)escalateIdleToRed('dismissed')">
+  <div class="modal-box" style="max-width:450px;text-align:center;border-color:var(--red)" role="alertdialog" aria-modal="true" aria-labelledby="idleCheckTitle">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:-0.4rem">
+      <button type="button" class="soft" style="padding:0.25rem 0.6rem;font-size:0.85rem" onclick="escalateIdleToRed('dismissed')" aria-label="關閉並通知照護人員">✕</button>
+    </div>
+    <div class="finish-hero-emoji" aria-hidden="true">⏱️⚠️</div>
+    <h2 id="idleCheckTitle" style="font-size:1.35rem;margin:0 0 0.45rem;color:var(--red)">安全確認：您還好嗎？</h2>
+    <p id="idleCheckMsg" style="font-size:1rem;font-weight:800;color:var(--ink);margin:0.3rem 0 0.7rem"></p>
+    <div class="notice" style="background:var(--red-bg);border-color:var(--red);color:var(--red);margin:0.5rem 0 0.85rem;font-weight:900">
+      若未繼續踩踏或關閉此視窗，將於 <span id="idleCountdownNum" style="font-size:1.25rem">15</span> 秒後自動轉為<b>紅燈警示</b>通知照護人員！
+    </div>
+    <div class="actions" style="justify-content:center">
+      <button type="button" class="success" onclick="confirmIdleOkAndResume()">▶ 我很好，繼續踩踏</button>
+      <button type="button" class="danger" onclick="escalateIdleToRed('dismissed')">✕ 關閉／通知照護人員</button>
+    </div>
+  </div>
+</div>
+
 <!-- NFC Tap Animated Card Overlay -->
 <div class="nfc-tap-overlay" id="nfcTapOverlay" hidden role="status" aria-live="polite">
   <div class="nfc-tap-card">
@@ -3197,6 +3217,11 @@ let careTipTimer = null;
 let redeemed = 0;
 let slowBubbleTimer = null;
 let progressResetTimer = null;
+let idleSeconds = 0;
+let idleCheckOpen = false;
+let idleEscalationTimer = null;
+let idleCountdownSec = 15;
+let rideFinishedCleanly = false;
 
 const STORAGE_KEY = "rainforest_bike_care_state_v1";
 
@@ -4520,6 +4545,8 @@ function selectBikeMember() {
   if (nextId && nextId !== selected) {
     pausePreviousRider(selected, nextId);
     selected = nextId;
+    rideFinishedCleanly = false;
+    resetIdleMonitor();
     renderDashboard();
   }
   const m = members.find((x) => x.id === selected);
@@ -4559,6 +4586,8 @@ function startRide() {
   const m = members.find((x) => x.id === selected);
   if (!m) return;
   const doStart = () => {
+    rideFinishedCleanly = false;
+    resetIdleMonitor();
     m.status = "green";
     m.speed = Math.max(8, m.speed || 0);
 
@@ -4602,6 +4631,8 @@ function simulateRide() {
     showToast("🚨 目前為紅燈狀態，請先點「▶ 開始」並由工作人員確認安全。", "error");
     return;
   }
+  rideFinishedCleanly = false;
+  resetIdleMonitor();
   m.status = "green";
   m.laps += 10;
   m.speed = Math.min(20, Math.max(8, m.speed + 2));
@@ -4707,6 +4738,8 @@ function finishRide() {
   const m = members.find((x) => x.id === selected);
   if (!m) return;
 
+  rideFinishedCleanly = true;
+  resetIdleMonitor();
   m.speed = 0;
   if (m.status !== "red") m.status = "green";
   $("speed").textContent = "0";
@@ -4776,20 +4809,116 @@ function reportDiscomfort() {
   showToast(`🚨 已送出不適提醒：${m.name}（${m.tag}），請工作人員立即前往確認！`, "error");
 }
 
-/* Smooth 1-Second Exercise Timer on Bike Page */
+function resetIdleMonitor() {
+  idleSeconds = 0;
+  idleCheckOpen = false;
+  if (idleEscalationTimer) {
+    clearInterval(idleEscalationTimer);
+    idleEscalationTimer = null;
+  }
+  const modal = $("idleCheckModal");
+  if (modal) modal.hidden = true;
+}
+
+function triggerIdleSafetyCheck(isDemo) {
+  const m = members.find((x) => x.id === selected);
+  if (!m || m.status === "red" || idleCheckOpen) return;
+  if (isDemo) {
+    m.speed = 0;
+    if (m.status === "green") m.status = "yellow";
+    $("speed").textContent = "0";
+    updateSceneMotion();
+    renderDashboard();
+  }
+  idleCheckOpen = true;
+  idleCountdownSec = 15;
+  $("idleCheckMsg").textContent = `${m.name}，您已經休息／速度歸零超過 2 分鐘囉！請問現在身體還好嗎？`;
+  $("idleCountdownNum").textContent = String(idleCountdownSec);
+  $("idleCheckModal").hidden = false;
+  try {
+    playWarmTone(659.25, 0, 0.22, 0.12);
+    playWarmTone(523.25, 0.16, 0.28, 0.12);
+  } catch (err) {}
+
+  if (idleEscalationTimer) clearInterval(idleEscalationTimer);
+  idleEscalationTimer = setInterval(() => {
+    idleCountdownSec -= 1;
+    const numEl = $("idleCountdownNum");
+    if (numEl) numEl.textContent = String(Math.max(0, idleCountdownSec));
+    if (idleCountdownSec <= 0) {
+      escalateIdleToRed("timeout");
+    }
+  }, 1000);
+}
+
+function confirmIdleOkAndResume() {
+  resetIdleMonitor();
+  rideFinishedCleanly = false;
+  startRide();
+  showToast("✓ 太好了！已恢復正常運動狀態", "success");
+}
+
+function escalateIdleToRed(reason) {
+  resetIdleMonitor();
+  const m = members.find((x) => x.id === selected);
+  if (!m) return;
+  m.status = "red";
+  m.speed = 0;
+  $("speed").textContent = "0";
+
+  const pill = $("bikeStatusPill");
+  if (pill) {
+    pill.className = "status s-red";
+    pill.innerHTML = `<i class="dot"></i>${statusText.red}`;
+  }
+
+  const enc = $("encourage");
+  if (enc) {
+    enc.classList.remove("is-slow");
+    enc.classList.add("is-red");
+    enc.textContent = "🚨 休息／速度歸零超過 2 分鐘未恢復，已自動轉為紅燈並通知照護人員！";
+  }
+
+  stopInPageMusic(false);
+  updateSceneMotion();
+  persistAppState();
+  renderDashboard();
+
+  const reasonText = reason === "dismissed" ? "關閉安全確認視窗且未恢復踩踏" : "超過 2 分鐘未踩踏且未回應確認";
+  showToast(`🚨 ${m.name}（${m.tag}）${reasonText}，已自動轉為紅燈警示！`, "error");
+  if (typeof angelAlertMessage === "function") {
+    angelAlertMessage(
+      `🚨 <b>久休／無踩踏紅燈警示！</b><br><b>${m.name}</b> ${reasonText}，請工作人員立即前往現場確認狀況！`,
+      true
+    );
+  }
+}
+
+/* Smooth 1-Second Exercise Timer & 2-Minute Inactivity Safety Monitor on Bike Page */
 setInterval(() => {
   const bikeActive = $("bike").classList.contains("active");
   if (!bikeActive) return;
   const m = members.find((x) => x.id === selected);
-  if (!m || m.status !== "green" || m.speed <= 0) return;
+  if (!m) return;
 
-  m.seconds += 1;
-  $("duration").textContent = formatDuration(m.seconds);
-  if (m.seconds > 0 && m.seconds % 180 === 0) {
-    showCareTip("hydration");
-  }
-  if (!m.goalCelebrated && m.seconds >= m.goal * 60) {
-    triggerGoalCelebration(false);
+  if (m.status === "green" && m.speed > 0) {
+    rideFinishedCleanly = false;
+    if (idleSeconds > 0 || idleCheckOpen) resetIdleMonitor();
+    m.seconds += 1;
+    $("duration").textContent = formatDuration(m.seconds);
+    if (m.seconds > 0 && m.seconds % 180 === 0) {
+      showCareTip("hydration");
+    }
+    if (!m.goalCelebrated && m.seconds >= m.goal * 60) {
+      triggerGoalCelebration(false);
+    }
+  } else if (!rideFinishedCleanly && m.status !== "red" && (m.status === "yellow" || m.speed <= 0)) {
+    if (!idleCheckOpen) {
+      idleSeconds += 1;
+      if (idleSeconds >= 120) {
+        triggerIdleSafetyCheck(false);
+      }
+    }
   }
 }, 1000);
 
