@@ -2705,7 +2705,7 @@ body.bike-fullscreen .slow-toast-bubble {
         </div>
         <div class="card stat-card">
           <div class="stat-label">可兌換品項</div>
-          <div class="stat-value">4</div>
+          <div class="stat-value" id="rewardCatalogCount">5</div>
         </div>
         <div class="card stat-card">
           <div class="stat-label">本月已兌換</div>
@@ -3106,6 +3106,24 @@ const members = [
 ];
 
 const REWARD_CATALOG = [
+  {
+    id: "song",
+    name: "播放一首喜愛歌曲",
+    cost: 5,
+    packStyle: "現場即時點播播放（無飲食限制、適合所有長輩）",
+    appearance: "立即點播長輩最喜愛的懷舊老歌或專屬歌單一首",
+    allergens: [],
+    svg: `<svg viewBox="0 0 180 110" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="72" cy="56" r="36" fill="#3B332E" stroke="#E89668" stroke-width="3"/>
+      <circle cx="72" cy="56" r="24" fill="none" stroke="#6B625C" stroke-width="1.5"/>
+      <circle cx="72" cy="56" r="14" fill="#F4B692" stroke="#FFFFFF" stroke-width="2"/>
+      <circle cx="72" cy="56" r="4" fill="#FFFFFF"/>
+      <path d="M122 72 V30 L148 24 V64" fill="none" stroke="#B5643B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="116" cy="74" rx="8" ry="6" fill="#E89668"/>
+      <ellipse cx="142" cy="66" rx="8" ry="6" fill="#E89668"/>
+      <text x="135" y="92" text-anchor="middle" font-size="11" fill="#B5643B" font-weight="bold">🎵 點歌券</text>
+    </svg>`
+  },
   {
     id: "gift",
     name: "小禮物",
@@ -5011,6 +5029,7 @@ function renderRewards() {
   const allergies = m.allergies || [];
   $("rewardName").textContent = m.name;
   $("rewardBalance").textContent = m.coins;
+  if ($("rewardCatalogCount")) $("rewardCatalogCount").textContent = REWARD_CATALOG.length;
   $("redeemed").textContent = redeemed;
 
   // Allergy safety banner
@@ -5089,6 +5108,11 @@ function redeem(itemId) {
       $("swallowModalSub").textContent = `${m.name}已成功兌換「${item.name}」，請工作人員協助留意進食安全喔！`;
       $("swallowRemindModal").hidden = false;
       spawnAngelHeart();
+    } else if (item.id === "song") {
+      showToast(`🎵 已為「${m.name}」點播喜愛歌曲：《${m.music}》！`, "success");
+      spawnAngelHeart();
+      switchPage("bike");
+      startInPageMusic(true);
     } else {
       showToast(`🎁 「${m.name}」成功兌換【${item.name}】！`, "success");
     }
