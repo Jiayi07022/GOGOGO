@@ -2141,7 +2141,10 @@ body.bike-fullscreen .slow-toast-bubble {
         <div class="bike-screen">
           <div class="bike-header-row">
             <h2 class="greeting-title" id="bikeGreeting">王阿姨，今天一起來運動！</h2>
-            <span class="music-chip" id="bikeMusicChip">🎵 鄧麗君經典歌曲</span>
+            <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap">
+              <span class="music-chip" id="bikeHeaderCoins" style="background:#FFFBEB;border-color:#F59E0B;color:#92400E">🪙 王阿姨運動幣總計：20 枚</span>
+              <span class="music-chip" id="bikeMusicChip">🎵 鄧麗君經典歌曲</span>
+            </div>
           </div>
 
           <!-- In-Page Auto-Play Music Bar (No Page Switching!) -->
@@ -2640,7 +2643,7 @@ body.bike-fullscreen .slow-toast-bubble {
             </div>
             <div class="metric metric-highlight" id="coinMetricCard">
               <strong id="bikeCoins">20</strong>
-              <small>累積健康幣 🪙</small>
+              <small>運動幣總數量 🪙</small>
             </div>
           </div>
 
@@ -3580,6 +3583,16 @@ function setMood(mood) {
   }
 }
 
+function syncBikeCoinDisplays(m) {
+  if (!m) return;
+  const bc = $("bikeCoins");
+  const sh = $("sceneCoinHud");
+  const hc = $("bikeHeaderCoins");
+  if (bc) bc.textContent = m.coins;
+  if (sh) sh.textContent = `🪙 總計 ${m.coins} 枚`;
+  if (hc) hc.textContent = `🪙 ${m.name}運動幣總計：${m.coins} 枚`;
+}
+
 function triggerGoalCelebration(isDemo) {
   const m = members.find((x) => x.id === selected);
   if (!m) return;
@@ -3588,8 +3601,7 @@ function triggerGoalCelebration(isDemo) {
 
   const bonus = 3;
   m.coins += bonus;
-  $("bikeCoins").textContent = m.coins;
-  $("sceneCoinHud").textContent = `🪙 ${m.coins} 枚`;
+  syncBikeCoinDisplays(m);
   pushCoinHistory(m, `${m.name} 達成每日 ${m.goal} 分鐘個人目標，獲得達標獎勵 +${bonus} 枚健康幣`);
 
   // Confetti burst
@@ -4519,8 +4531,7 @@ function selectBikeMember() {
   $("speed").textContent = m.speed;
   $("laps").textContent = m.laps;
   $("duration").textContent = formatDuration(m.seconds);
-  $("bikeCoins").textContent = m.coins;
-  $("sceneCoinHud").textContent = `🪙 ${m.coins} 枚`;
+  syncBikeCoinDisplays(m);
 
   const pill = $("bikeStatusPill");
   pill.className = `status s-${m.status}`;
@@ -4552,8 +4563,7 @@ function startRide() {
     m.speed = Math.max(8, m.speed || 0);
 
     $("speed").textContent = m.speed;
-    $("bikeCoins").textContent = m.coins;
-    $("sceneCoinHud").textContent = `🪙 ${m.coins} 枚`;
+    syncBikeCoinDisplays(m);
 
     const pill = $("bikeStatusPill");
     pill.className = "status s-green";
@@ -4612,8 +4622,7 @@ function simulateRide() {
   $("speed").textContent = m.speed;
   $("laps").textContent = m.laps;
   $("duration").textContent = formatDuration(m.seconds);
-  $("bikeCoins").textContent = m.coins;
-  $("sceneCoinHud").textContent = `🪙 ${m.coins} 枚`;
+  syncBikeCoinDisplays(m);
 
   const pill = $("bikeStatusPill");
   pill.className = "status s-green";
@@ -4943,6 +4952,7 @@ function redeem(itemId) {
     redeemed++;
     pushCoinHistory(m, `${m.name} 兌換 ${item.name}（${item.packStyle}），使用 ${item.cost} 枚健康幣`);
     persistAppState();
+    syncBikeCoinDisplays(m);
     renderRewards();
     renderDashboard();
 
